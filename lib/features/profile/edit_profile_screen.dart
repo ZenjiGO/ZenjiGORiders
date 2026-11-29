@@ -274,7 +274,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               labelText: 'Email',
               border: const OutlineInputBorder(),
               suffixIcon: ZIcon(
-                _emailVerified ? ZenjiIcons.verified : ZenjiZenjiIcons.emailUnread,
+                _emailVerified ? ZenjiIcons.verified : ZenjiIcons.emailUnread,
                 color: _emailVerified ? Colors.green : Colors.orange,
               ),
             ),

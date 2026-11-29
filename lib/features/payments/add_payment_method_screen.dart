@@ -153,7 +153,7 @@ class _AddPaymentMethodScreenState extends State<AddPaymentMethodScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ZIcon(ZenjiZenjiIcons.verified, color: AppColors.brightGreen),
+            const ZIcon(ZenjiIcons.verified, color: AppColors.brightGreen),
             const SizedBox(height: 10),
             Text(
               app.t('Payment method added', 'Njia ya malipo imeongezwa'),
@@ -275,7 +275,7 @@ class _AddPaymentMethodScreenState extends State<AddPaymentMethodScreen> {
                   inputFormatters: cardHolderFormatters,
                   decoration: InputDecoration(
                     labelText: app.t('Card holder name', 'Jina la mwenye kadi'),
-                    prefixIcon: const ZIcon(ZenjiZenjiIcons.personOutlined),
+                    prefixIcon: const ZIcon(ZenjiIcons.personOutlined),
                     errorText: _submitted ? _holderError(app) : null,
                   ),
                 ),

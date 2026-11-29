@@ -45,7 +45,7 @@ class _MainShellState extends State<MainShell> {
               children: [
                 _navItem(0, ZenjiIcons.home, ZenjiIcons.homeOutlined, app.t('Home', 'Nyumbani'), look),
                 _navItem(1, ZenjiIcons.wallet, ZenjiIcons.walletOutlined, app.t('Wallet', 'Pochi'), look),
-                _navItem(2, ZenjiZenjiIcons.chat, ZenjiZenjiIcons.chatOutlined, app.t('Chat', 'Mazungumzo'), look),
+                _navItem(2, ZenjiIcons.chat, ZenjiIcons.chatOutlined, app.t('Chat', 'Mazungumzo'), look),
                 _navItem(3, ZenjiIcons.profile, ZenjiIcons.profileOutlined, app.t('Profile', 'Wasifu'), look),
               ],
             ),

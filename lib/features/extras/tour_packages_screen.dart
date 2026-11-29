@@ -172,7 +172,7 @@ class _TourPackagesScreenState extends State<TourPackagesScreen> {
                         Text('$tourists / $maxTourists', style: const TextStyle(fontWeight: FontWeight.w700)),
                         IconButton(
                           onPressed: tourists < maxTourists ? () => setLocal(() => tourists++) : null,
-                          icon: const ZIcon(ZenjiZenjiIcons.addCircle),
+                          icon: const ZIcon(ZenjiIcons.addCircle),
                         ),
                       ],
                     ),

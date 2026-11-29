@@ -79,7 +79,7 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 children: [
                   _section(app.t('Account', 'Akaunti'), [
-                    _tile(ZenjiZenjiIcons.personOutlined, app.t('Edit Profile', 'Hariri Wasifu'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen())), isDark),
+                    _tile(ZenjiIcons.personOutlined, app.t('Edit Profile', 'Hariri Wasifu'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen())), isDark),
                     _tile(ZenjiIcons.history, app.t('Ride History', 'Historia ya Safari'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RideHistoryScreen())), isDark),
                     _tile(ZenjiIcons.locationOutlined, app.t('Saved Locations', 'Mahali Uliyohifadhi'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SavedLocationsScreen())), isDark),
                     _tile(ZenjiIcons.payment, app.t('Payment Methods', 'Njia za Malipo'), () {

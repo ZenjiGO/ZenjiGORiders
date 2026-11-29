@@ -4,6 +4,9 @@ import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 import '../theme/app_colors.dart';
 
 /// Crisp custom map markers drawn once with the canvas (no asset files needed) and cached.
+///
+/// Nearby vehicle glyphs still use Material [IconData] because Hugeicons are
+/// SVG/JSON-based and cannot be painted with [TextPainter] on a raw canvas.
 class MapMarkerSet {
   final gmaps.BitmapDescriptor pickup;
   final gmaps.BitmapDescriptor destination;

@@ -193,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: ZenjiType.body(_text),
                         decoration: InputDecoration(
                           labelText: context.read<AppProvider>().t('Search country', 'Tafuta nchi'),
-                          prefixIcon: const ZIcon(ZenjiIcons.search, color: _textSoft),
+                          prefixIcon: ZIcon.field(ZenjiIcons.search, color: look.action),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -398,6 +398,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: _fieldDecoration(
                       label: app.t('Phone number', 'Nambari ya simu'),
                       hint: '7XX XXX XXX',
+                      prefixIcon: ZIcon(ZenjiIcons.phone, size: 22, color: look.action),
                       prefix: GestureDetector(
                         onTap: _showCountryPicker,
                         child: Padding(
@@ -413,7 +414,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   color: _text,
                                 ),
                               ),
-                              const ZIcon(ZenjiIcons.arrowDown, color: _textSoft, size: 20),
+                              ZIcon(ZenjiIcons.arrowDown, color: look.action, size: 18),
                               Container(
                                 width: 1,
                                 height: 20,
@@ -436,7 +437,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: _fieldDecoration(
                       label: app.t('Email address', 'Barua pepe'),
                       hint: 'name@example.com',
-                      prefixIcon: const ZIcon(ZenjiZenjiIcons.emailOutlined, size: 20, color: _textSoft),
+                      prefixIcon: ZIcon(ZenjiIcons.emailOutlined, size: 22, color: look.action),
                     ),
                   ),
                 const SizedBox(height: 28),
@@ -495,7 +496,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   text: app.t('Verify & Continue', 'Thibitisha & Endelea'),
                   isLoading: _loading,
                   onPressed: _verifyOtp,
-                  icon: ZenjiZenjiIcons.checkPlainOutline,
+                  icon: ZenjiIcons.checkOutline,
                 ),
                 TextButton(
                   onPressed: () => setState(() {

@@ -621,7 +621,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                       Text(subtitle, style: TextStyle(fontSize: 12, color: MapUi.textSecondary(isDark))),
                     ]),
                   ),
-                  if (selected) ZIcon(ZenjiZenjiIcons.checkPlain, color: accent),
+                  if (selected) ZIcon(ZenjiIcons.check, color: accent),
                 ]),
               ),
             ),
@@ -737,7 +737,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        icon: const ZIcon(ZenjiZenjiIcons.checkPlain, color: AppColors.brightGreen, size: 64),
+        icon: const ZIcon(ZenjiIcons.check, color: AppColors.brightGreen, size: 64),
         title: Text(app.t('Payment successful', 'Malipo yamefanikiwa'), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900)),
         content: Text(
           app.t('Thank you for riding with ZenjiGO. Your trip is complete.', 'Asante kwa kusafiri na ZenjiGO. Safari yako imekamilika.'),
@@ -810,7 +810,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                     return IconButton(
                       onPressed: () => setSheet(() => rating = i + 1),
                       icon: ZIcon(
-                        i < rating ? ZenjiIcons.star : ZenjiZenjiIcons.starBorder,
+                        i < rating ? ZenjiIcons.star : ZenjiIcons.starBorder,
                         color: AppColors.sunsetOrange,
                         size: 36,
                       ),
@@ -1445,7 +1445,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const ZIcon(ZenjiZenjiIcons.searchOff, size: 46, color: AppColors.sunsetOrange),
+        const ZIcon(ZenjiIcons.searchOff, size: 46, color: AppColors.sunsetOrange),
         const SizedBox(height: 10),
         Text(
           app.t('No drivers available nearby', 'Hakuna madereva karibu'),
@@ -1557,7 +1557,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      const ZIcon(ZenjiZenjiIcons.star, color: AppColors.sunsetOrange, size: 16),
+                      const ZIcon(ZenjiIcons.star, color: AppColors.sunsetOrange, size: 16),
                       const SizedBox(width: 3),
                       Flexible(
                         child: Text(
@@ -1635,7 +1635,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
           children: [
             action(ZenjiIcons.call, app.t('Call', 'Piga'), () => launchUrl(Uri.parse('tel:${driver.phone}'))),
             const SizedBox(width: 8),
-            action(ZenjiZenjiIcons.chat, app.t('Chat', 'Chat'), () => _openChat(app)),
+            action(ZenjiIcons.chat, app.t('Chat', 'Chat'), () => _openChat(app)),
             const SizedBox(width: 8),
             action(ZenjiIcons.shareLocation, app.t('Share', 'Shiriki'), () {
               final text = Uri.encodeComponent(

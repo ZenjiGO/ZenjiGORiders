@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_provider.dart';
-import '../../core/theme/zenji_icons.dart';
+import '../theme/zenji_icons.dart';
 
 class AppLogo extends StatelessWidget {
   final double height;

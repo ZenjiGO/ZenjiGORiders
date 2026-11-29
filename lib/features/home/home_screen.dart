@@ -753,7 +753,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
                 title: Text(app.t('Cash', 'Fedha taslimu')),
                 subtitle: Text(app.t('Pay the driver after the ride', 'Lipa dereva baada ya safari')),
-                trailing: _paymentMethod == 'cash' ? ZIcon(ZenjiZenjiIcons.checkPlain, color: accent) : null,
+                trailing: _paymentMethod == 'cash' ? ZIcon(ZenjiIcons.check, color: accent) : null,
                 onTap: () => Navigator.pop(ctx, 'cash'),
               ),
               if (app.walletBalance > 0)
@@ -764,7 +764,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                   title: Text(app.t('ZenjiGO Wallet', 'Pochi ya ZenjiGO')),
                   subtitle: Text('${formatTzs(app.walletBalance)} available'),
-                  trailing: _paymentMethod == 'wallet' ? ZIcon(ZenjiZenjiIcons.checkPlain, color: accent) : null,
+                  trailing: _paymentMethod == 'wallet' ? ZIcon(ZenjiIcons.check, color: accent) : null,
                   onTap: () => Navigator.pop(ctx, 'wallet'),
                 ),
               ...methods.map((m) {
@@ -780,7 +780,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                   title: Text(label),
                   subtitle: Text(detail),
-                  trailing: _paymentMethod == m.type ? ZIcon(ZenjiZenjiIcons.checkPlain, color: accent) : null,
+                  trailing: _paymentMethod == m.type ? ZIcon(ZenjiIcons.check, color: accent) : null,
                   onTap: () => Navigator.pop(ctx, m.type),
                 );
               }),
@@ -790,7 +790,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   Navigator.pop(ctx);
                   Navigator.push(context, MaterialPageRoute(builder: (_) => const PaymentMethodsScreen()));
                 },
-                icon: const ZIcon(ZenjiZenjiIcons.addCard),
+                icon: const ZIcon(ZenjiIcons.addCard),
                 label: Text(app.t('Add / manage payment methods', 'Ongeza / simamia njia za malipo')),
               ),
             ]),
@@ -1147,7 +1147,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   : IconButton(
                       visualDensity: VisualDensity.compact,
                       tooltip: app.t('Clear', 'Futa'),
-                      icon: ZIcon(ZenjiZenjiIcons.close, size: 19, color: muted),
+                      icon: ZIcon(ZenjiIcons.close, size: 19, color: muted),
                       onPressed: _clearDestination,
                     ),
             ),

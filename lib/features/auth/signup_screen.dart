@@ -323,6 +323,7 @@ class _SignupScreenState extends State<SignupScreen> {
     required List<String> items,
     required ValueChanged<String> onSelect,
   }) {
+    final look = ZenjiTheme.of(context);
     final searchCtrl = TextEditingController();
     List<String> filtered = List.from(items);
 
@@ -364,7 +365,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             style: ZenjiType.body(_text),
                             decoration: _fieldDecoration(
                               label: context.read<AppProvider>().t('Search...', 'Tafuta...'),
-                              prefixIcon: const ZIcon(ZenjiIcons.search, color: _textSoft),
+                              prefixIcon: ZIcon(ZenjiIcons.search, size: 22, color: look.action),
                             ),
                             onChanged: (q) {
                               setModal(() {
@@ -427,7 +428,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   style: ZenjiType.body(_text),
                   decoration: _fieldDecoration(
                     label: app.t('Search country', 'Tafuta nchi'),
-                    prefixIcon: const ZIcon(ZenjiIcons.search, color: _textSoft),
+                    prefixIcon: ZIcon(ZenjiIcons.search, size: 22, color: look.action),
                   ),
                   onChanged: (q) => setModal(() {
                     filtered = _countries
@@ -487,7 +488,7 @@ class _SignupScreenState extends State<SignupScreen> {
           style: ZenjiType.screenTitle(_text),
         ),
         leading: IconButton(
-          icon: const ZIcon(ZenjiIcons.arrowBackIos, color: _text),
+          icon: ZIcon(ZenjiIcons.arrowBackIos, size: 22, color: look.action),
           onPressed: () {
             if (_step > 0) {
               setState(() => _step--);
@@ -559,7 +560,7 @@ class _SignupScreenState extends State<SignupScreen> {
             textCapitalization: TextCapitalization.words,
             decoration: _fieldDecoration(
               label: app.t('Full Name', 'Jina Kamili'),
-              prefixIcon: const ZIcon(ZenjiZenjiIcons.personOutlined, color: _textSoft),
+              prefixIcon: ZIcon(ZenjiIcons.personOutlined, size: 22, color: look.action),
             ),
           ),
           const SizedBox(height: 16),
@@ -572,6 +573,7 @@ class _SignupScreenState extends State<SignupScreen> {
             decoration: _fieldDecoration(
               label: app.t('Phone number', 'Nambari ya simu'),
               hint: '7XX XXX XXX',
+              prefixIcon: ZIcon(ZenjiIcons.phone, size: 22, color: look.action),
               prefix: GestureDetector(
                 onTap: _otpSent ? null : () => _showCountryPicker(look, app),
                 child: Padding(
@@ -583,7 +585,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         _countryCode,
                         style: ZenjiType.text(size: 15, weight: FontWeight.w600, color: _text),
                       ),
-                      const ZIcon(ZenjiIcons.arrowDown, color: _textSoft, size: 20),
+                      ZIcon(ZenjiIcons.arrowDown, color: look.action, size: 18),
                       Container(
                         width: 1,
                         height: 20,
@@ -605,7 +607,7 @@ class _SignupScreenState extends State<SignupScreen> {
             decoration: _fieldDecoration(
               label: app.t('Email', 'Barua pepe'),
               hint: 'name@example.com',
-              prefixIcon: const ZIcon(ZenjiZenjiIcons.emailOutlined, color: _textSoft),
+              prefixIcon: ZIcon(ZenjiIcons.emailOutlined, size: 22, color: look.action),
             ),
           ),
           const SizedBox(height: 16),
@@ -617,7 +619,7 @@ class _SignupScreenState extends State<SignupScreen> {
             decoration: _fieldDecoration(
               label: app.t('Island', 'Kisiwa'),
               hint: 'e.g. Unguja',
-              prefixIcon: const ZIcon(ZenjiIcons.landscape, color: _textSoft),
+              prefixIcon: ZIcon(ZenjiIcons.landscape, size: 22, color: look.action),
             ),
           ),
           const SizedBox(height: 16),
@@ -651,6 +653,8 @@ class _SignupScreenState extends State<SignupScreen> {
                   controller: _regionCtrl,
                   hint: app.t('Region / Area', 'Mkoa / Eneo'),
                   icon: ZenjiIcons.locationOutlined,
+                  iconSize: 22,
+                  iconColor: look.action,
                   onSelected: (sel) {
                     setState(() {
                       _region = sel.displayName;
@@ -706,7 +710,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 : app.t('Send OTP', 'Tuma OTP'),
             isLoading: _loading,
             onPressed: _otpSent ? _verifyAndNext : _sendOtp,
-            icon: _otpSent ? ZenjiZenjiIcons.checkPlainOutline : ZenjiIcons.send,
+            icon: _otpSent ? ZenjiIcons.checkOutline : ZenjiIcons.send,
           ),
         ],
       ),
@@ -794,7 +798,7 @@ class _SignupScreenState extends State<SignupScreen> {
             text: app.t('Continue to Payments', 'Endelea kwa Malipo'),
             isLoading: _loading,
             onPressed: () => _completeSignup(skipPayment: false),
-            icon: ZenjiZenjiIcons.payment,
+            icon: ZenjiIcons.payment,
           ),
           const SizedBox(height: 12),
           LoadingButton(
@@ -836,7 +840,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 ],
               ),
             ),
-            const ZIcon(ZenjiIcons.arrowDown, color: _textSoft),
+            ZIcon(ZenjiIcons.arrowDown, size: 18, color: ZenjiTheme.of(context).action),
           ],
         ),
       ),

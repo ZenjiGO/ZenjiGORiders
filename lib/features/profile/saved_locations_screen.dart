@@ -93,7 +93,7 @@ class SavedLocationsScreen extends StatelessWidget {
                     title: Text(location.label, style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(location.address),
                     trailing: IconButton(
-                      icon: const ZIcon(ZenjiZenjiIcons.deleteOutline),
+                      icon: const ZIcon(ZenjiIcons.deleteOutline),
                       onPressed: () => _remove(context, location),
                     ),
                   ),

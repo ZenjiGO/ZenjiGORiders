@@ -135,10 +135,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(leading: const ZIcon(ZenjiIcons.reply), title: Text(app.t('Reply', 'Jibu')), onTap: () => Navigator.pop(ctx, 'reply')),
-          if (mine) ListTile(leading: const ZIcon(ZenjiZenjiIcons.edit), title: Text(app.t('Edit message', 'Hariri ujumbe')), onTap: () => Navigator.pop(ctx, 'edit')),
+          if (mine) ListTile(leading: const ZIcon(ZenjiIcons.edit), title: Text(app.t('Edit message', 'Hariri ujumbe')), onTap: () => Navigator.pop(ctx, 'edit')),
           ListTile(leading: const ZIcon(ZenjiIcons.copy), title: Text(app.t('Copy text', 'Nakili maandishi')), onTap: () => Navigator.pop(ctx, 'copy')),
-          if (mine) ListTile(leading: const ZIcon(ZenjiZenjiIcons.checkPlainlist), title: Text(app.t('Select', 'Chagua')), onTap: () => Navigator.pop(ctx, 'select')),
-          if (mine) ListTile(leading: const ZIcon(ZenjiZenjiIcons.deleteOutline, color: AppColors.error), title: Text(app.t('Delete message', 'Futa ujumbe'), style: const TextStyle(color: AppColors.error)), onTap: () => Navigator.pop(ctx, 'delete')),
+          if (mine) ListTile(leading: const ZIcon(ZenjiIcons.checklist), title: Text(app.t('Select', 'Chagua')), onTap: () => Navigator.pop(ctx, 'select')),
+          if (mine) ListTile(leading: const ZIcon(ZenjiIcons.deleteOutline, color: AppColors.error), title: Text(app.t('Delete message', 'Futa ujumbe'), style: const TextStyle(color: AppColors.error)), onTap: () => Navigator.pop(ctx, 'delete')),
         ]),
       ),
     );
@@ -241,7 +241,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         actions: _selectionMode
             ? [
                 IconButton(onPressed: _selectAllMine, icon: const ZIcon(ZenjiIcons.selectAll)),
-                IconButton(onPressed: () => _deleteMessages(_selectedIds), icon: const ZIcon(ZenjiZenjiIcons.deleteOutline)),
+                IconButton(onPressed: () => _deleteMessages(_selectedIds), icon: const ZIcon(ZenjiIcons.deleteOutline)),
               ]
             : [
                 Row(children: [

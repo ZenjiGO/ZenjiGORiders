@@ -1,16 +1,56 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../core/theme/zenji_theme.dart';
+import '../../core/widgets/loading_button.dart';
 import '../../providers/app_provider.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../auth/login_screen.dart';
 import '../home/main_shell.dart';
-import '../../core/theme/zenji_icons.dart';
 
-/// Light brand splash: paper surface, faint beach behind the wordmark,
-/// a teal pin drop, and a small road loader.
+class _RideSplash {
+  final String image;
+  final String titleEn;
+  final String titleSw;
+  final String bodyEn;
+  final String bodySw;
+
+  const _RideSplash({
+    required this.image,
+    required this.titleEn,
+    required this.titleSw,
+    required this.bodyEn,
+    required this.bodySw,
+  });
+}
+
+const _slides = <_RideSplash>[
+  _RideSplash(
+    image: 'assets/icons/3d/boda.png',
+    titleEn: 'Boda across Stone Town',
+    titleSw: 'Boda katika Stone Town',
+    bodyEn: 'Weave through the alleys fast — quick pickups for short trips around Unguja.',
+    bodySw: 'Pitia vijia kwa haraka — safari fupi za haraka Unguja kote.',
+  ),
+  _RideSplash(
+    image: 'assets/icons/3d/bajaji.png',
+    titleEn: 'Bajaji for island days',
+    titleSw: 'Bajaji kwa siku za kisiwa',
+    bodyEn: 'Room for friends and bags. Comfortable rides between beach, market, and home.',
+    bodySw: 'Nafasi kwa marafiki na mizigo. Safari starehe kati ya pwani, soko na nyumbani.',
+  ),
+  _RideSplash(
+    image: 'assets/icons/3d/taxi.png',
+    titleEn: 'Taxi when you need space',
+    titleSw: 'Teksi unapohitaji nafasi',
+    bodyEn: 'Air-conditioned trips across Zanzibar — airport, hotels, and longer journeys.',
+    bodySw: 'Safari zenye kiyoyozi Zanzibar kote — uwanja wa ndege, hoteli na safari ndefu.',
+  ),
+];
+
+/// Full-bleed branded ride intro over Stone Town.
+/// Returning users skip the carousel and go straight to login/home.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -18,115 +58,42 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with TickerProviderStateMixin {
-  late final AnimationController _dropCtrl;
-  late final Animation<double> _dropY;
-  late final Animation<double> _pinScale;
-  late final Animation<double> _shadowScale;
-  late final Animation<double> _shadowOpacity;
-
-  late final AnimationController _rippleCtrl;
-  late final AnimationController _glowCtrl;
-  late final Animation<double> _glowScale;
-  late final AnimationController _roadCtrl;
-
+class _SplashScreenState extends State<SplashScreen> {
+  final _pageController = PageController();
+  int _page = 0;
+  bool _ready = false;
+  bool _showIntro = false;
   bool _navigated = false;
 
   @override
   void initState() {
     super.initState();
-
-    _dropCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    );
-
-    _dropY = TweenSequence<double>([
-      TweenSequenceItem(
-        tween: Tween(begin: -230.0, end: 16.0).chain(CurveTween(curve: Curves.easeIn)),
-        weight: 58,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: 16.0, end: -8.0).chain(CurveTween(curve: Curves.easeOut)),
-        weight: 20,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: -8.0, end: 0.0).chain(CurveTween(curve: Curves.easeOut)),
-        weight: 22,
-      ),
-    ]).animate(_dropCtrl);
-
-    _pinScale = TweenSequence<double>([
-      TweenSequenceItem(
-        tween: Tween(begin: 0.45, end: 1.0).chain(CurveTween(curve: Curves.easeIn)),
-        weight: 58,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: 1.0, end: 1.14).chain(CurveTween(curve: Curves.easeOut)),
-        weight: 14,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: 1.14, end: 0.95).chain(CurveTween(curve: Curves.easeInOut)),
-        weight: 14,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: 0.95, end: 1.0).chain(CurveTween(curve: Curves.easeOut)),
-        weight: 14,
-      ),
-    ]).animate(_dropCtrl);
-
-    _shadowScale = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.25, end: 0.32), weight: 58),
-      TweenSequenceItem(
-        tween: Tween(begin: 0.32, end: 1.2).chain(CurveTween(curve: Curves.easeOut)),
-        weight: 14,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: 1.2, end: 0.92).chain(CurveTween(curve: Curves.easeInOut)),
-        weight: 28,
-      ),
-    ]).animate(_dropCtrl);
-
-    _shadowOpacity = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: 0.18), weight: 58),
-      TweenSequenceItem(tween: Tween(begin: 0.18, end: 0.38), weight: 14),
-      TweenSequenceItem(tween: Tween(begin: 0.38, end: 0.30), weight: 28),
-    ]).animate(_dropCtrl);
-
-    _rippleCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1600),
-    );
-
-    _glowCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1900),
-    );
-    _glowScale = Tween<double>(begin: 1.0, end: 1.035).animate(
-      CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut),
-    );
-
-    _roadCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1300),
-    )..repeat();
-
-    _dropCtrl.forward();
-    Future.delayed(const Duration(milliseconds: 560), () {
-      if (!mounted) return;
-      _rippleCtrl.repeat();
-      _glowCtrl.repeat(reverse: true);
-    });
-
-    _navigate();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
   }
 
-  Future<void> _navigate() async {
-    await Future.delayed(const Duration(milliseconds: 3300));
-    if (!mounted || _navigated) return;
-    _navigated = true;
+  Future<void> _bootstrap() async {
     final app = context.read<AppProvider>();
+    // Wait until prefs (and optional /rider/me) finish restoring.
+    while (mounted && !app.isReady) {
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+    }
+    if (!mounted) return;
+    if (!app.onboardingComplete) {
+      setState(() {
+        _showIntro = true;
+        _ready = true;
+      });
+      return;
+    }
+    setState(() => _ready = true);
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted) return;
+    _goNext(app);
+  }
+
+  void _goNext(AppProvider app) {
+    if (_navigated) return;
+    _navigated = true;
     final Widget next;
     if (!app.onboardingComplete) {
       next = const OnboardingScreen();
@@ -138,20 +105,26 @@ class _SplashScreenState extends State<SplashScreen>
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (_, __, ___) => next,
-        transitionsBuilder: (_, anim, __, child) {
-          return FadeTransition(opacity: anim, child: child);
-        },
-        transitionDuration: const Duration(milliseconds: 600),
+        transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
+        transitionDuration: const Duration(milliseconds: 450),
       ),
     );
   }
 
+  void _onPrimary() {
+    if (_page < _slides.length - 1) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 380),
+        curve: Curves.easeInOut,
+      );
+      return;
+    }
+    _goNext(context.read<AppProvider>());
+  }
+
   @override
   void dispose() {
-    _dropCtrl.dispose();
-    _rippleCtrl.dispose();
-    _glowCtrl.dispose();
-    _roadCtrl.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -160,251 +133,189 @@ class _SplashScreenState extends State<SplashScreen>
     final look = ZenjiTheme.of(context);
     final app = context.watch<AppProvider>();
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Faint beach only behind the wordmark / pin zone.
-          Align(
-            alignment: const Alignment(0, -0.28),
-            child: IgnorePointer(
-              child: SizedBox(
-                width: 320,
-                height: 320,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: look.sand.withValues(alpha: 0.35),
-                  ),
-                  child: ClipOval(
-                    child: Opacity(
-                      opacity: 0.22,
-                      child: Image.asset(
-                        'assets/images/zanzibar_beach_hero.jpg',
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+    if (!_ready) {
+      return const Scaffold(backgroundColor: Colors.white, body: SizedBox.expand());
+    }
+
+    if (!_showIntro) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: Image.asset(
+            'assets/logos/logo_light.png',
+            height: 72,
+            errorBuilder: (_, __, ___) => Text(
+              'ZenjiGO',
+              style: ZenjiType.screenTitle(look.ink),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              itemCount: _slides.length,
+              onPageChanged: (i) => setState(() => _page = i),
+              itemBuilder: (_, i) => _SplashSlide(slide: _slides[i], app: app),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Image.asset(
+                          'assets/logos/logo_light.png',
+                          height: 36,
+                          errorBuilder: (_, __, ___) => const Text(
+                            'ZenjiGO',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 18,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        if (_page < _slides.length - 1)
+                          TextButton(
+                            onPressed: () => _goNext(app),
+                            child: Text(
+                              app.t('Skip', 'Ruka'),
+                              style: ZenjiType.text(
+                                size: 14,
+                                weight: FontWeight.w600,
+                                color: Colors.white.withValues(alpha: 0.85),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const Spacer(),
+                    SmoothPageIndicator(
+                      controller: _pageController,
+                      count: _slides.length,
+                      effect: ExpandingDotsEffect(
+                        activeDotColor: look.action,
+                        dotColor: Colors.white.withValues(alpha: 0.35),
+                        dotHeight: 8,
+                        dotWidth: 8,
+                        expansionFactor: 3,
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 18),
+                    LoadingButton(
+                      text: _page < _slides.length - 1
+                          ? app.t('Next', 'Endelea')
+                          : app.t('Continue', 'Endelea'),
+                      onPressed: _onPrimary,
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-
-          SafeArea(
-            child: Column(
-              children: [
-                const Spacer(flex: 4),
-
-                SizedBox(
-                  height: 260,
-                  child: AnimatedBuilder(
-                    animation: Listenable.merge([_dropCtrl, _rippleCtrl, _glowCtrl]),
-                    builder: (context, child) {
-                      final landed = _dropCtrl.isCompleted;
-                      final scale = _pinScale.value * (landed ? _glowScale.value : 1.0);
-                      return Stack(
-                        alignment: Alignment.bottomCenter,
-                        children: [
-                          Positioned(
-                            bottom: 18,
-                            child: Transform.scale(
-                              scale: _shadowScale.value,
-                              child: Container(
-                                width: 120,
-                                height: 22,
-                                decoration: BoxDecoration(
-                                  borderRadius: const BorderRadius.all(Radius.elliptical(60, 11)),
-                                  color: look.ink.withValues(alpha: _shadowOpacity.value * 0.55),
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          if (_rippleCtrl.isAnimating)
-                            ...List.generate(3, (i) {
-                              final offset = i / 3;
-                              final t = (_rippleCtrl.value + offset) % 1.0;
-                              final w = 40 + t * 170;
-                              final h = 14 + t * 26;
-                              return Positioned(
-                                bottom: 26,
-                                child: Opacity(
-                                  opacity: (1 - t).clamp(0.0, 1.0) * 0.4,
-                                  child: Container(
-                                    width: w,
-                                    height: h,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.all(Radius.elliptical(w / 2, h / 2)),
-                                      border: Border.all(color: look.action, width: 1.4),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }),
-
-                          Transform.translate(
-                            offset: Offset(0, _dropY.value),
-                            child: Transform.scale(
-                              scale: scale,
-                              alignment: Alignment.bottomCenter,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  boxShadow: landed
-                                      ? [
-                                          BoxShadow(
-                                            color: look.action.withValues(alpha: 0.28),
-                                            blurRadius: 28,
-                                            spreadRadius: 1,
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: Image.asset(
-                                  'assets/logos/logo_light.png',
-                                  width: 148,
-                                  height: 148,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) => ZIcon(
-                                    ZenjiIcons.destination,
-                                    size: 120,
-                                    color: look.action,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-
-                const SizedBox(height: 22),
-
-                RichText(
-                  text: TextSpan(
-                    style: ZenjiType.text(size: 34, weight: FontWeight.w700, color: look.ink),
-                    children: [
-                      const TextSpan(text: 'Zenji'),
-                      TextSpan(text: 'GO', style: TextStyle(color: look.action)),
-                    ],
-                  ),
-                )
-                    .animate()
-                    .fadeIn(delay: 640.ms, duration: 520.ms)
-                    .slideY(begin: 0.35, end: 0, delay: 640.ms, duration: 520.ms, curve: Curves.easeOutCubic),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  app.t('RIDE  •  EXPLORE  •  ZANZIBAR', 'SAFARI  •  GUNDUA  •  ZANZIBAR').toUpperCase(),
-                  style: ZenjiType.text(
-                    size: 12,
-                    weight: FontWeight.w600,
-                    color: look.mist,
-                  ).copyWith(letterSpacing: 2.2),
-                )
-                    .animate()
-                    .fadeIn(delay: 900.ms, duration: 500.ms)
-                    .slideY(begin: 0.3, end: 0, delay: 900.ms, duration: 500.ms, curve: Curves.easeOutCubic),
-
-                const Spacer(flex: 3),
-
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 40),
-                  child: SizedBox(
-                    width: 168,
-                    height: 30,
-                    child: AnimatedBuilder(
-                      animation: _roadCtrl,
-                      builder: (_, __) => CustomPaint(
-                        painter: _RoadLoaderPainter(
-                          progress: _roadCtrl.value,
-                          ink: look.ink,
-                          accent: look.action,
-                          card: look.card,
-                        ),
-                      ),
-                    ),
-                  ),
-                ).animate().fadeIn(delay: 1150.ms, duration: 450.ms),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _RoadLoaderPainter extends CustomPainter {
-  final double progress;
-  final Color ink;
-  final Color accent;
-  final Color card;
+class _SplashSlide extends StatelessWidget {
+  final _RideSplash slide;
+  final AppProvider app;
 
-  _RoadLoaderPainter({
-    required this.progress,
-    required this.ink,
-    required this.accent,
-    required this.card,
-  });
+  const _SplashSlide({required this.slide, required this.app});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final roadY = size.height * 0.72;
-
-    final roadPaint = Paint()
-      ..color = ink.withValues(alpha: 0.12)
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(0, roadY), Offset(size.width, roadY), roadPaint);
-
-    final dashPaint = Paint()
-      ..color = accent.withValues(alpha: 0.9)
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    const dashWidth = 10.0;
-    const dashGap = 9.0;
-    final shift = progress * (dashWidth + dashGap);
-    for (double x = -dashWidth + shift; x < size.width; x += dashWidth + dashGap) {
-      canvas.drawLine(Offset(x, roadY), Offset(x + dashWidth * 0.55, roadY), dashPaint);
-    }
-
-    final carX = size.width * progress;
-    final bob = math.sin(progress * math.pi * 6) * 1.4;
-    final carCenter = Offset(carX, roadY - 9 + bob);
-
-    final bodyPaint = Paint()..color = ink;
-    final bodyRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: carCenter, width: 26, height: 12),
-      const Radius.circular(5),
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/images/zanzibar_stone_town_aerial.jpg',
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
+          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1C1915)),
+        ),
+        // Soft mid wash so the 3D ride stays readable.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.center,
+              colors: [
+                Colors.black.withValues(alpha: 0.25),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+        // Bottom gradient for copy.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.transparent,
+                Colors.black.withValues(alpha: 0.15),
+                Colors.black.withValues(alpha: 0.72),
+                Colors.black.withValues(alpha: 0.92),
+              ],
+              stops: const [0.35, 0.52, 0.72, 1],
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 72, 24, 140),
+            child: Column(
+              children: [
+                const Spacer(flex: 2),
+                Image.asset(
+                  slide.image,
+                  height: 210,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const SizedBox(height: 210),
+                ),
+                const Spacer(flex: 3),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        app.t(slide.titleEn, slide.titleSw),
+                        style: ZenjiType.text(
+                          size: 28,
+                          weight: FontWeight.w800,
+                          color: Colors.white,
+                        ).copyWith(height: 1.15),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        app.t(slide.bodyEn, slide.bodySw),
+                        style: ZenjiType.body(Colors.white.withValues(alpha: 0.82))
+                            .copyWith(height: 1.45, fontSize: 15),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
-    canvas.drawRRect(bodyRect, bodyPaint);
-
-    final cabinRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: carCenter.translate(-1, -7), width: 14, height: 8),
-      const Radius.circular(3),
-    );
-    canvas.drawRRect(cabinRect, bodyPaint);
-
-    final wheelPaint = Paint()..color = card;
-    canvas.drawCircle(carCenter.translate(-7, 6.5), 3.1, wheelPaint);
-    canvas.drawCircle(carCenter.translate(7, 6.5), 3.1, wheelPaint);
-
-    final glowPaint = Paint()
-      ..color = accent.withValues(alpha: 0.2)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-    canvas.drawCircle(carCenter, 14, glowPaint);
   }
-
-  @override
-  bool shouldRepaint(covariant _RoadLoaderPainter oldDelegate) =>
-      oldDelegate.progress != progress ||
-      oldDelegate.ink != ink ||
-      oldDelegate.accent != accent ||
-      oldDelegate.card != card;
 }

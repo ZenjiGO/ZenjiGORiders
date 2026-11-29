@@ -19,11 +19,13 @@ class AppProvider extends ChangeNotifier {
   bool get notificationsEnabled => _notificationsEnabled;
 
   // Auth
+  bool _ready = false;
   bool _isAuthenticated = false;
   bool _onboardingComplete = false;
   UserModel? _user;
   RideModel? _activeRide;
 
+  bool get isReady => _ready;
   bool get isAuthenticated => _isAuthenticated;
   bool get onboardingComplete => _onboardingComplete;
   UserModel? get user => _user;
@@ -101,6 +103,7 @@ class AppProvider extends ChangeNotifier {
         await ApiClient.clearTokens();
       }
     }
+    _ready = true;
     notifyListeners();
   }
 

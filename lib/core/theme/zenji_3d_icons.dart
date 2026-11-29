@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Soft 3D clay icon assets (Bolt-inspired), tinted with ZenjiGO teal.
+/// 3D icon assets tinted with ZenjiGO teal.
 ///
-/// Prefer these for primary service tiles and shortcuts. Keep [ZenjiIcons]
-/// Material glyphs for dense chrome (nav, list trailing actions, form fields).
+/// Ride types use realistic vehicle product renders. Shortcuts/payments keep a
+/// softer illustrative look. Prefer these for service tiles; keep [ZenjiIcons]
+/// Hugeicons glyphs for dense chrome (nav, fields, trailing actions).
 class Zenji3dIcons {
   static const String _root = 'assets/icons/3d';
 

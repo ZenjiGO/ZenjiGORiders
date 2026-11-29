@@ -3,7 +3,7 @@ import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
-import '../../core/theme/zenji_icons.dart';
+import '../theme/zenji_icons.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Card brand helpers

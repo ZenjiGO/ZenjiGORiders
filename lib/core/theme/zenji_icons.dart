@@ -145,6 +145,7 @@ class ZenjiIcons {
   static const ZenjiIconData cloudOff = HugeIcons.strokeRoundedCloudOff;
   static const ZenjiIconData explore = HugeIcons.strokeRoundedCompass01;
   static const ZenjiIconData eventAvailable = HugeIcons.strokeRoundedCalendarCheckIn01;
+  static const ZenjiIconData info = HugeIcons.strokeRoundedInformationCircle;
 }
 
 /// Drop-in replacement for Flutter's [Icon] that renders Hugeicons.
@@ -156,6 +157,20 @@ class ZIcon extends StatelessWidget {
     this.color,
     this.strokeWidth,
   });
+
+  /// Standard outlined-field prefix: bold stroke at a balanced 20px.
+  const ZIcon.field(
+    this.icon, {
+    super.key,
+    this.color,
+  })  : size = fieldSize,
+        strokeWidth = fieldStroke;
+
+  /// Balanced size for TextField / InputDecoration prefix icons.
+  static const double fieldSize = 20;
+
+  /// Bold stroke weight for form field icons.
+  static const double fieldStroke = 2.0;
 
   final ZenjiIconData icon;
   final double? size;

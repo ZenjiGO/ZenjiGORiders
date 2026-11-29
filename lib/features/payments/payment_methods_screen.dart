@@ -94,7 +94,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(app.t('Payment methods', 'Njia za malipo')),
-        actions: [IconButton(onPressed: _busy ? null : _add, icon: const ZIcon(ZenjiZenjiIcons.addCard))],
+        actions: [IconButton(onPressed: _busy ? null : _add, icon: const ZIcon(ZenjiIcons.addCard))],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -103,7 +103,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(color: accent.withOpacity(.10), borderRadius: BorderRadius.circular(20)),
             child: Row(children: [
-              ZIcon(ZenjiZenjiIcons.verifiedUser, color: accent),
+              ZIcon(ZenjiIcons.verifiedUser, color: accent),
               const SizedBox(width: 12),
               Expanded(child: Text(app.t('Add and manage the payment methods you trust. Your default method is highlighted and can be changed anytime.', 'Ongeza na simamia njia zako za malipo. Njia ya msingi imeonyeshwa na unaweza kuibadilisha wakati wowote.'), style: const TextStyle(fontSize: 13, height: 1.35))),
             ]),
@@ -115,7 +115,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
             ...methods.map((method) => _methodTile(method, accent)),
           ],
           const SizedBox(height: 12),
-          LoadingButton(text: app.t('Add payment method', 'Ongeza njia ya malipo'), icon: ZenjiZenjiIcons.add, isLoading: _busy, onPressed: _add),
+          LoadingButton(text: app.t('Add payment method', 'Ongeza njia ya malipo'), icon: ZenjiIcons.add, isLoading: _busy, onPressed: _add),
           const SizedBox(height: 12),
           if (widget.onSkip == null)
             OutlinedButton.icon(
@@ -145,7 +145,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     padding: const EdgeInsets.all(30),
     decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(20)),
     child: Column(children: [
-      ZIcon(ZenjiZenjiIcons.paymentsOutlined, size: 56, color: accent),
+      ZIcon(ZenjiIcons.paymentsOutlined, size: 56, color: accent),
       const SizedBox(height: 12),
       Text(app.t('No saved payment methods', 'Hakuna njia za malipo zilizohifadhiwa'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
       const SizedBox(height: 6),

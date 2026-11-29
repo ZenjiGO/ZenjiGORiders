@@ -39,7 +39,7 @@ class _WalletScreenState extends State<WalletScreen> {
           IconButton(
             tooltip: _hideBalance ? 'Show balance' : 'Hide balance',
             onPressed: () => setState(() => _hideBalance = !_hideBalance),
-            icon: ZIcon(_hideBalance ? ZenjiZenjiIcons.visibilityOff : ZenjiIcons.visibility),
+            icon: ZIcon(_hideBalance ? ZenjiIcons.visibilityOff : ZenjiIcons.visibility),
           ),
         ],
       ),

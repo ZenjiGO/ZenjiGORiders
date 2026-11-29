@@ -403,7 +403,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: accent.withOpacity(.08), borderRadius: BorderRadius.circular(14)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ZIcon(ZenjiZenjiIcons.verifiedUser, color: accent, size: 20),
+          ZIcon(ZenjiIcons.verifiedUser, color: accent, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -426,7 +426,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
           inputFormatters: cardHolderFormatters,
           decoration: InputDecoration(
             labelText: app.t('Card holder name', 'Jina la mwenye kadi'),
-            prefixIcon: const ZIcon(ZenjiZenjiIcons.personOutlined),
+            prefixIcon: const ZIcon(ZenjiIcons.personOutlined),
             errorText: _submitted ? _holderError(app) : null,
           ),
         ),
@@ -521,7 +521,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: selected ? accent : Colors.transparent, width: 1.5)),
           child: Row(children: [
-            ZIcon(ZenjiZenjiIcons.addCard, color: selected ? accent : null),
+            ZIcon(ZenjiIcons.addCard, color: selected ? accent : null),
             const SizedBox(width: 12),
             Expanded(child: Text(app.t('Use a new card', 'Tumia kadi mpya'), style: const TextStyle(fontWeight: FontWeight.w700))),
             ZIcon(selected ? ZenjiIcons.radioOn : ZenjiIcons.radioOff, color: selected ? accent : Colors.grey),
@@ -607,7 +607,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
     String body;
     switch (_stage) {
       case _Stage.success:
-        icon = ZenjiZenjiIcons.checkPlain;
+        icon = ZenjiIcons.check;
         color = AppColors.brightGreen;
         title = app.t('Wallet topped up', 'Salio limeongezwa');
         body = app.t('${formatTzs(_amount)} was added. New balance: ${formatTzs(app.walletBalance)}.', '${formatTzs(_amount)} imeongezwa. Salio jipya: ${formatTzs(app.walletBalance)}.');

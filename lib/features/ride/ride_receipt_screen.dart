@@ -37,7 +37,7 @@ class RideReceiptScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  const ZIcon(ZenjiZenjiIcons.checkPlain, color: AppColors.brightGreen, size: 56),
+                  const ZIcon(ZenjiIcons.check, color: AppColors.brightGreen, size: 56),
                   const SizedBox(height: 8),
                   Text(
                     app.t('Trip completed', 'Safari imekamilika'),
@@ -50,7 +50,7 @@ class RideReceiptScreen extends StatelessWidget {
                       children: List.generate(
                         5,
                         (i) => ZIcon(
-                          i < ride.rating! ? ZenjiIcons.star : ZenjiZenjiIcons.starBorder,
+                          i < ride.rating! ? ZenjiIcons.star : ZenjiIcons.starBorder,
                           color: AppColors.sunsetOrange,
                           size: 22,
                         ),

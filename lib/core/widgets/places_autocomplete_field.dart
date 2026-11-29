@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_google_places_sdk/flutter_google_places_sdk.dart' as places;
-import '../../core/theme/zenji_icons.dart';
+import '../theme/zenji_icons.dart';
 
 /// Shared Tanzania-scoped Places autocomplete field.
 /// Shows friendly names (primary + secondary), never raw Plus Codes in the field.
@@ -10,6 +10,9 @@ class PlacesAutocompleteField extends StatefulWidget {
   final TextEditingController controller;
   final String hint;
   final ZenjiIconData icon;
+  final double iconSize;
+  final double iconStrokeWidth;
+  final Color? iconColor;
   final bool enabled;
   final ValueChanged<PlaceSelection>? onSelected;
   final VoidCallback? onUseCurrentLocation;
@@ -20,6 +23,9 @@ class PlacesAutocompleteField extends StatefulWidget {
     required this.controller,
     required this.hint,
     this.icon = ZenjiIcons.locationOutlined,
+    this.iconSize = ZIcon.fieldSize,
+    this.iconStrokeWidth = ZIcon.fieldStroke,
+    this.iconColor,
     this.enabled = true,
     this.onSelected,
     this.onUseCurrentLocation,
@@ -220,7 +226,12 @@ class _PlacesAutocompleteFieldState extends State<PlacesAutocompleteField> {
           enabled: widget.enabled,
           decoration: InputDecoration(
             hintText: widget.hint,
-            prefixIcon: ZIcon(widget.icon),
+            prefixIcon: ZIcon(
+              widget.icon,
+              size: widget.iconSize,
+              color: widget.iconColor,
+              strokeWidth: widget.iconStrokeWidth,
+            ),
             suffixIcon: _loading
                 ? const Padding(
                     padding: EdgeInsets.all(12),
@@ -229,7 +240,12 @@ class _PlacesAutocompleteFieldState extends State<PlacesAutocompleteField> {
                 : (widget.onUseCurrentLocation != null
                     ? IconButton(
                         tooltip: 'Use current location',
-                        icon: const ZIcon(ZenjiIcons.myLocation),
+                        icon: ZIcon(
+                          ZenjiIcons.myLocation,
+                          size: widget.iconSize,
+                          color: widget.iconColor,
+                          strokeWidth: widget.iconStrokeWidth,
+                        ),
                         onPressed: widget.onUseCurrentLocation,
                       )
                     : null),

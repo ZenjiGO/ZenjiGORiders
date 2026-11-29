@@ -11,7 +11,7 @@ class LoadingButton extends StatelessWidget {
   final Color? backgroundColor;
   final Color? textColor;
   final double? width;
-  final ZenjiZenjiIconData? icon;
+  final ZenjiIconData? icon;
 
   const LoadingButton({
     super.key,

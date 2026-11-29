@@ -171,7 +171,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
                   color: Colors.green.withOpacity(0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const ZIcon(ZenjiZenjiIcons.checkPlain, size: 72, color: Colors.green),
+                child: const ZIcon(ZenjiIcons.check, size: 72, color: Colors.green),
               ),
               const SizedBox(height: 24),
               const Text('Parcel booked successfully', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),

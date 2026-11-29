@@ -93,7 +93,7 @@ class RideHistoryDetailsScreen extends StatelessWidget {
                       ...List.generate(
                         5,
                         (i) => ZIcon(
-                          i < ride.rating! ? ZenjiIcons.star : ZenjiZenjiIcons.starBorder,
+                          i < ride.rating! ? ZenjiIcons.star : ZenjiIcons.starBorder,
                           color: AppColors.sunsetOrange,
                           size: 18,
                         ),

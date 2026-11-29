@@ -209,7 +209,7 @@ class _ChatSearchDelegate extends SearchDelegate<String> {
       itemBuilder: (_, index) {
         final chat = matches[index];
         return ListTile(
-          leading: const CircleAvatar(child: ZIcon(ZenjiZenjiIcons.chatOutlined)),
+          leading: const CircleAvatar(child: ZIcon(ZenjiIcons.chatOutlined)),
           title: Text(chat.title),
           subtitle: Text(
             chat.lastMessagePreview.isNotEmpty ? chat.lastMessagePreview : (chat.messages.isEmpty ? '' : chat.messages.last.text),
