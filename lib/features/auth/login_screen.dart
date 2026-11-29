@@ -5,7 +5,6 @@ import '../../services/push_service.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/zenji_theme.dart';
-import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/loading_button.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_provider.dart';
@@ -193,7 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: ZenjiType.body(_text),
                         decoration: InputDecoration(
                           labelText: context.read<AppProvider>().t('Search country', 'Tafuta nchi'),
-                          prefixIcon: ZIcon.field(ZenjiIcons.search, color: look.action),
+                          prefixIcon: const ZIcon.field(ZenjiIcons.search, color: _textSoft),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -308,7 +307,8 @@ class _LoginScreenState extends State<LoginScreen> {
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      prefixIcon: prefixIcon,
+      prefixIcon: prefixIcon == null ? null : Center(child: prefixIcon),
+      prefixIconConstraints: ZIcon.fieldConstraints,
       prefix: prefix,
       labelStyle: ZenjiType.body(_textSoft),
       hintStyle: ZenjiType.body(_textSoft),
@@ -348,19 +348,14 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 40),
-              const AppLogo(height: 70, preferLight: true)
-                  .animate()
-                  .fadeIn(duration: 500.ms)
-                  .scale(begin: const Offset(0.8, 0.8)),
-              const SizedBox(height: 32),
+              const SizedBox(height: 48),
               Text(
                 _otpSent
                     ? app.t('Verify OTP', 'Thibitisha OTP')
                     : app.t('Welcome Back', 'Karibu Tena'),
                 textAlign: TextAlign.center,
                 style: ZenjiType.screenTitle(_text).copyWith(fontSize: 26),
-              ).animate().fadeIn(delay: 150.ms),
+              ).animate().fadeIn(delay: 100.ms),
               const SizedBox(height: 8),
               Text(
                 _otpSent
@@ -398,7 +393,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: _fieldDecoration(
                       label: app.t('Phone number', 'Nambari ya simu'),
                       hint: '7XX XXX XXX',
-                      prefixIcon: ZIcon(ZenjiIcons.phone, size: 22, color: look.action),
+                      prefixIcon: const ZIcon.field(ZenjiIcons.phone, color: _textSoft),
                       prefix: GestureDetector(
                         onTap: _showCountryPicker,
                         child: Padding(
@@ -414,10 +409,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                   color: _text,
                                 ),
                               ),
-                              ZIcon(ZenjiIcons.arrowDown, color: look.action, size: 18),
+                              const ZIcon(
+                                ZenjiIcons.arrowDown,
+                                color: _textSoft,
+                                size: 14,
+                                strokeWidth: ZIcon.fieldStroke,
+                              ),
                               Container(
                                 width: 1,
-                                height: 20,
+                                height: 18,
                                 margin: const EdgeInsets.only(left: 4),
                                 color: _line,
                               ),
@@ -437,7 +437,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: _fieldDecoration(
                       label: app.t('Email address', 'Barua pepe'),
                       hint: 'name@example.com',
-                      prefixIcon: ZIcon(ZenjiIcons.emailOutlined, size: 22, color: look.action),
+                      prefixIcon: const ZIcon.field(ZenjiIcons.email, color: _textSoft),
                     ),
                   ),
                 const SizedBox(height: 28),

@@ -116,7 +116,8 @@ class ZenjiIcons {
   static const ZenjiIconData lock = HugeIcons.strokeRoundedSquareLock01;
   static const ZenjiIconData lockOutline = HugeIcons.strokeRoundedSquareLock02;
   static const ZenjiIconData lockClock = HugeIcons.strokeRoundedTimeSetting01;
-  static const ZenjiIconData phone = HugeIcons.strokeRoundedCall;
+  /// Upright phone for form fields (balanced optical size).
+  static const ZenjiIconData phone = HugeIcons.strokeRoundedSmartPhone01;
   static const ZenjiIconData call = HugeIcons.strokeRoundedCall;
   static const ZenjiIconData verified = HugeIcons.strokeRoundedCheckmarkBadge01;
   static const ZenjiIconData verifiedUser = HugeIcons.strokeRoundedSecurityCheck;
@@ -156,34 +157,56 @@ class ZIcon extends StatelessWidget {
     this.size = 24,
     this.color,
     this.strokeWidth,
-  });
+  }) : _lockToFieldSlot = false;
 
-  /// Standard outlined-field prefix: bold stroke at a balanced 20px.
+  /// Compact bold prefix for outlined form fields.
+  ///
+  /// Wrapped in a fixed slot so [InputDecoration.prefixIcon] cannot stretch
+  /// the SVG to the 48px interactive minimum.
   const ZIcon.field(
     this.icon, {
     super.key,
     this.color,
   })  : size = fieldSize,
-        strokeWidth = fieldStroke;
+        strokeWidth = fieldStroke,
+        _lockToFieldSlot = true;
 
-  /// Balanced size for TextField / InputDecoration prefix icons.
-  static const double fieldSize = 20;
+  /// Optical size that sits with 15–16px field text.
+  static const double fieldSize = 18;
 
-  /// Bold stroke weight for form field icons.
-  static const double fieldStroke = 2.0;
+  /// Bold stroke so small field icons still read clearly.
+  static const double fieldStroke = 2.4;
+
+  /// Prefix column width used with [prefixIconConstraints].
+  static const double fieldSlot = 44;
 
   final ZenjiIconData icon;
   final double? size;
   final Color? color;
   final double? strokeWidth;
+  final bool _lockToFieldSlot;
+
+  /// Constraints for [InputDecoration.prefixIconConstraints].
+  static const BoxConstraints fieldConstraints = BoxConstraints(
+    minWidth: fieldSlot,
+    maxWidth: fieldSlot,
+    minHeight: fieldSlot,
+    maxHeight: fieldSlot,
+  );
 
   @override
   Widget build(BuildContext context) {
-    return HugeIcon(
+    final glyph = HugeIcon(
       icon: icon,
       size: size,
       color: color,
       strokeWidth: strokeWidth,
+    );
+    if (!_lockToFieldSlot) return glyph;
+    return SizedBox(
+      width: fieldSize,
+      height: fieldSize,
+      child: Center(child: glyph),
     );
   }
 }

@@ -14,6 +14,7 @@ import '../../core/map/route_utils.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/zenji_3d_icons.dart';
 import '../../core/theme/zenji_icons.dart';
+import '../../core/theme/zenji_theme.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/directions_service.dart';
@@ -45,7 +46,11 @@ class _NearbyDriver {
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final _fromCtrl = TextEditingController();
   final _toCtrl = TextEditingController();
-  String? _selectedRideType;
+  String? _selectedRideType = 'boda';
+  /// Street-level zoom used when the camera moves to the rider. Uber-like, not an island view.
+  static const double _riderZoom = 16.5;
+  /// Automatic zooms only: once when GPS arrives, once more after the sheet padding exists.
+  int _autoZooms = 0;
   bool _searching = false;
   double? _estimatedFare;
   int? _eta;
@@ -183,9 +188,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (!mounted) return;
       context.read<AppProvider>().setCurrentLocation(lat: pos.latitude, lng: pos.longitude, address: pickupAddress);
       _fromCtrl.text = pickupAddress;
-      _googleMapController?.animateCamera(gmaps.CameraUpdate.newLatLng(
-        gmaps.LatLng(pos.latitude, pos.longitude),
-      ));
+      await _autoZoomToRider();
       await _refreshNearbyDrivers();
       _nearbyTimer ??= Timer.periodic(const Duration(seconds: 15), (_) => _refreshNearbyDrivers());
       // If destination was chosen before GPS fixed, load quotes + road route now
@@ -544,11 +547,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       await _loadCurrentLocation();
       return;
     }
+    await _moveCameraToRider();
+  }
+
+  /// Moves the camera onto the rider at street zoom. Map padding keeps the pin
+  /// in the gap between the search card and the ride sheet.
+  Future<void> _moveCameraToRider() async {
+    final app = context.read<AppProvider>();
+    final ctrl = _googleMapController;
+    if (ctrl == null || app.currentLat == 0 || app.currentLng == 0) return;
     try {
-      await _googleMapController?.animateCamera(
-        gmaps.CameraUpdate.newLatLngZoom(gmaps.LatLng(app.currentLat, app.currentLng), 15.5),
+      await ctrl.animateCamera(
+        gmaps.CameraUpdate.newLatLngZoom(gmaps.LatLng(app.currentLat, app.currentLng), _riderZoom),
       );
     } catch (_) {}
+  }
+
+  Future<void> _autoZoomToRider() async {
+    if (_route != null || _autoZooms >= 2) return;
+    final app = context.read<AppProvider>();
+    if (_googleMapController == null || app.currentLat == 0 || app.currentLng == 0) return;
+    _autoZooms++;
+    await _moveCameraToRider();
   }
 
   void _clearDestination() {
@@ -563,6 +583,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _clearRouteState();
     });
     _recenterOnMe();
+  }
+
+  String _bookLabel(AppProvider app) {
+    Map<String, dynamic>? ride;
+    for (final item in AppConstants.rideTypes) {
+      if (item['id'] == _selectedRideType) ride = item;
+    }
+    final name = ride == null ? '' : (app.isSwahili ? ride['nameSw'] : ride['name']).toString();
+    if (name.isEmpty) return app.t('Choose a ride', 'Chagua usafiri');
+    return app.t('Book $name', 'Weka $name');
   }
 
   void _selectRide(String rideType) {
@@ -648,46 +678,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final quoteDuration = q['durationMin'] ?? q['estimatedDurationMin'];
       if (quoteDuration != null) _eta = int.tryParse(quoteDuration.toString()) ?? _eta;
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not get a live fare quote: ${e.toString().replaceFirst('Exception: ', '')}')));
-      if (mounted) setState(() => _searching = false);
-      return;
+      if (_estimatedFare == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not get a live fare quote: ${e.toString().replaceFirst('Exception: ', '')}')));
+          setState(() => _searching = false);
+        }
+        return;
+      }
     }
     if (!mounted) return;
     setState(() => _searching = false);
-
-    final fareLabel = formatTzs(_estimatedFare);
-    final etaLabel = _eta != null ? '$_eta min' : '—';
-    final rideName = AppConstants.rideTypes
-        .firstWhere((r) => r['id'] == _selectedRideType, orElse: () => {'name': _selectedRideType})['name']
-        .toString();
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Confirm ride quote'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('From: ${_fromCtrl.text}', style: const TextStyle(fontSize: 13)),
-            const SizedBox(height: 4),
-            Text('To: ${_toCtrl.text}', style: const TextStyle(fontSize: 13)),
-            const SizedBox(height: 12),
-            Text('$rideName', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-            const SizedBox(height: 6),
-            Text('Fare: $fareLabel', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Text('Est. time: $etaLabel'),
-            const SizedBox(height: 6),
-            Text('Payment: $_paymentMethod'),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Request ride')),
-        ],
-      ),
-    );
-    if (confirm != true || !mounted) return;
 
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -916,23 +916,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           return Stack(
             children: [
               gmaps.GoogleMap(
-                style: MapStyles.forBrightness(isDark),
+                style: MapStyles.light,
                 padding: EdgeInsets.only(top: mapTopPad, bottom: _sheetH, left: 0, right: 0),
                 onMapCreated: (controller) {
                   _googleMapController = controller;
                   if (_route != null) {
                     _fitRouteOnMap();
-                  } else if (hasPickup) {
-                    controller.animateCamera(gmaps.CameraUpdate.newLatLng(
-                      gmaps.LatLng(app.currentLat, app.currentLng),
-                    ));
+                  } else {
+                    _autoZoomToRider();
                   }
                 },
                 initialCameraPosition: gmaps.CameraPosition(
                   target: hasPickup
                       ? gmaps.LatLng(app.currentLat, app.currentLng)
                       : const gmaps.LatLng(-6.1659, 39.2026),
-                  zoom: 14.5,
+                  zoom: hasPickup ? _riderZoom : 14,
                 ),
                 myLocationEnabled: hasPickup,
                 myLocationButtonEnabled: false, // replaced by our own button below
@@ -1059,7 +1057,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         child: SizeReporter(
                           onHeight: (h) {
+                            final sheetJustLanded = _sheetH < 40 && h > 40;
                             if ((h - _sheetH).abs() > 1 && mounted) setState(() => _sheetH = h);
+                            if (sheetJustLanded) _autoZoomToRider();
                           },
                           child: _buildRideSheet(app, isDark, compact, accent),
                         ),
@@ -1424,13 +1424,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: ElevatedButton(
                 onPressed: _searching ? null : _requestRide,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.brightGreen,
-                  foregroundColor: Colors.white,
+                  backgroundColor: accent,
+                  foregroundColor: ZenjiPalette.forBrightness(isDark).onAction,
+                  disabledBackgroundColor: accent.withValues(alpha: 0.45),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 child: _searching
-                    ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-                    : Text(app.t('Request Ride', 'Omba Safari'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    ? SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(color: ZenjiPalette.forBrightness(isDark).onAction, strokeWidth: 2.5),
+                      )
+                    : Text(_bookLabel(app), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               ),
             ),
           ),
@@ -1454,16 +1459,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final muted = MapUi.textSecondary(isDark);
     final fare = _fares[id];
     final hasQuoteContext = _toLat != null && context.read<AppProvider>().currentLat != 0;
-    final subtitle = _fares.containsKey(id)
-        ? (fare != null ? app.t('Fixed fare', 'Nauli maalum') : app.t('Tap to retry quote', 'Gusa kujaribu tena'))
-        : (hasQuoteContext
-            ? app.t('Getting quote…', 'Inapata bei…')
-            : app.t('Select pickup & destination', 'Chagua eneo la kuchukuliwa na kwenda'));
+    final seats = (r['seats'] as int?) ?? 1;
+    final seatLabel = seats == 1 ? app.t('1 seat', 'Kiti 1') : app.t('$seats seats', 'Viti $seats');
+    final String subtitle;
+    if (_fares.containsKey(id) && fare == null) {
+      subtitle = app.t('Tap to retry quote', 'Gusa kujaribu tena');
+    } else if (!_fares.containsKey(id) && hasQuoteContext) {
+      subtitle = app.t('Getting quote…', 'Inapata bei…');
+    } else if (fare != null && _eta != null) {
+      subtitle = '$seatLabel · $_eta min';
+    } else {
+      subtitle = seatLabel;
+    }
+    final line = ZenjiPalette.forBrightness(isDark).line;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Material(
-        color: selected ? accent.withValues(alpha: isDark ? 0.16 : 0.09) : Colors.transparent,
+        color: selected ? accent.withValues(alpha: isDark ? 0.16 : 0.10) : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -1473,7 +1486,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             padding: EdgeInsets.symmetric(horizontal: 12, vertical: compact ? 9 : 11),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: selected ? accent : muted.withValues(alpha: 0.2), width: selected ? 1.6 : 1),
+              border: Border.all(color: selected ? accent : line, width: selected ? 2 : 1),
             ),
             child: Row(
               children: [

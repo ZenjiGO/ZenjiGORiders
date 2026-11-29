@@ -226,12 +226,15 @@ class _PlacesAutocompleteFieldState extends State<PlacesAutocompleteField> {
           enabled: widget.enabled,
           decoration: InputDecoration(
             hintText: widget.hint,
-            prefixIcon: ZIcon(
-              widget.icon,
-              size: widget.iconSize,
-              color: widget.iconColor,
-              strokeWidth: widget.iconStrokeWidth,
+            prefixIcon: Center(
+              child: ZIcon(
+                widget.icon,
+                size: widget.iconSize,
+                color: widget.iconColor,
+                strokeWidth: widget.iconStrokeWidth,
+              ),
             ),
+            prefixIconConstraints: ZIcon.fieldConstraints,
             suffixIcon: _loading
                 ? const Padding(
                     padding: EdgeInsets.all(12),

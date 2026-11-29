@@ -47,7 +47,12 @@ class LoadingButton extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (icon != null) ...[
-                      ZIcon(icon!, size: 20, color: bg),
+                      ZIcon(
+                        icon!,
+                        size: ZIcon.fieldSize,
+                        color: bg,
+                        strokeWidth: ZIcon.fieldStroke,
+                      ),
                       const SizedBox(width: 8),
                     ],
                     Text(text, style: TextStyle(color: bg, fontWeight: FontWeight.w600, fontSize: 16)),
@@ -75,7 +80,12 @@ class LoadingButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
-                    ZIcon(icon!, size: 20, color: fg),
+                    ZIcon(
+                      icon!,
+                      size: ZIcon.fieldSize,
+                      color: fg,
+                      strokeWidth: ZIcon.fieldStroke,
+                    ),
                     const SizedBox(width: 8),
                   ],
                   Text(text, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
