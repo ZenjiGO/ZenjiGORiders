@@ -93,6 +93,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   MapMarkerSet? _markerSet;
   double _topH = 0;
   double _sheetH = 0;
+  /// State 1: typing from/to + suggestions. State 2: map + ride list.
+  bool _composingRoute = true;
   static String get _placesApiKey => DirectionsService.defaultKey;
   late final places.FlutterGooglePlacesSdk _placesClient =
       places.FlutterGooglePlacesSdk(_placesApiKey, useNewApi: true);
@@ -152,8 +154,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _toCtrl.text = dest;
         _toLat = destLat;
         _toLng = destLng;
+        _composingRoute = widget.focusDestination;
+      } else {
+        _composingRoute = true;
       }
-      if (widget.focusDestination) _toFocus.requestFocus();
+      if (_composingRoute) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _toFocus.requestFocus();
+        });
+      }
       final def = app.defaultPaymentMethod;
       if (def != null) {
         setState(() => _paymentMethod = def.type == 'card' ? 'bank' : def.type);
@@ -161,6 +170,36 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       app.refreshAccountCollections();
       _loadCurrentLocation();
       _resumeUnfinishedRide();
+    });
+  }
+
+  void _openRouteComposer({bool focusDropoff = true}) {
+    setState(() {
+      _composingRoute = true;
+      _placeSuggestions = [];
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (focusDropoff) {
+        _toFocus.requestFocus();
+      } else {
+        _fromFocus.requestFocus();
+      }
+    });
+  }
+
+  void _closeRouteComposer() {
+    final hasDest = _toLat != null && _toLng != null;
+    FocusScope.of(context).unfocus();
+    if (!hasDest) {
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      }
+      return;
+    }
+    setState(() {
+      _composingRoute = false;
+      _placeSuggestions = [];
     });
   }
 
@@ -373,14 +412,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }) async {
     if (!mounted) return;
     final app = context.read<AppProvider>();
+    final pickingPickup = _searchingPickup;
     setState(() {
-      if (_searchingPickup) {
+      if (pickingPickup) {
         _fromCtrl.text = address;
         app.setCurrentLocation(lat: lat, lng: lng, address: address);
+        // Stay in location-typing state; move to dropoff next.
+        _composingRoute = true;
       } else {
         _toCtrl.text = address;
         _toLat = lat;
         _toLng = lng;
+        // Dropoff chosen → switch to rides state.
+        _composingRoute = false;
       }
       _placeSuggestions = [];
       _placesLoading = false;
@@ -389,12 +433,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _fares = {};
       _clearRouteState();
     });
-    FocusScope.of(context).unfocus();
+    if (pickingPickup) {
+      _toFocus.requestFocus();
+    } else {
+      FocusScope.of(context).unfocus();
+    }
     final hasPickup = context.read<AppProvider>().currentLat != 0;
     final hasDest = _toLat != null && _toLng != null;
-    if (hasPickup && hasDest) {
+    if (hasPickup && hasDest && !pickingPickup) {
       await _loadAllQuotes();
-    } else {
+    } else if (hasPickup && hasDest) {
       await _updateRoadRoute();
     }
   }
@@ -606,9 +654,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _eta = null;
       _fares = {};
       _placeSuggestions = [];
+      _composingRoute = true;
       _clearRouteState();
     });
     _recenterOnMe();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _toFocus.requestFocus();
+    });
   }
 
   String _bookLabel(AppProvider app) {
@@ -634,6 +686,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _eta = null;
       _fares = {};
       _placeSuggestions = [];
+      _composingRoute = false;
       _clearRouteState();
     });
     FocusScope.of(context).unfocus();
@@ -653,6 +706,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _estimatedFare = _fares[rideType];
       // keep eta if we already have one from quotes
     });
+    context.read<AppProvider>().markServiceUsed('rides', rideType: rideType);
     // Retry quote for this type if missing
     if (_fares[rideType] == null && _toLat != null) {
       _loadAllQuotes();
@@ -948,10 +1002,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final isDark = app.isDark;
     final mq = MediaQuery.of(context);
     final hasPickup = app.currentLat != 0 && app.currentLng != 0;
-    final searchActive = _fromFocus.hasFocus || _toFocus.hasFocus;
+    final hasDestination = _toLat != null && _toLng != null;
+    // Two states from the references:
+    // 1) composingRoute → from/to + suggestions only (no rides)
+    // 2) !composingRoute + destination → map + ride list
+    final showComposer = _composingRoute;
+    final showRideSheet = hasDestination && !showComposer;
     final route = _route;
     final markers = _markerSet;
     final accent = MapUi.accent(isDark);
+    if (!showRideSheet && _sheetH != 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _sheetH != 0) setState(() => _sheetH = 0);
+      });
+    }
 
     return MediaQuery(
       // Large system font sizes must not break the layout on small phones.
@@ -1014,7 +1078,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             children: [
               gmaps.GoogleMap(
                 style: MapStyles.light,
-                padding: EdgeInsets.only(top: mapTopPad, bottom: _sheetH, left: 0, right: 0),
+                padding: EdgeInsets.only(
+                  top: mapTopPad,
+                  bottom: showRideSheet ? _sheetH : mq.padding.bottom,
+                  left: 0,
+                  right: 0,
+                ),
                 onMapCreated: (controller) {
                   _googleMapController = controller;
                   if (_route != null) {
@@ -1043,8 +1112,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 markers: mapMarkers,
               ),
 
-              // ---------------------------------------------------------- top: route pill OR search card
-              if (!searchActive)
+              // State 2 chrome: route summary pill on the map
+              if (!showComposer && hasDestination)
                 Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
@@ -1057,34 +1126,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           onHeight: (h) {
                             if ((h - _topH).abs() > 1 && mounted) setState(() => _topH = h);
                           },
-                          child: _toLat != null
-                              ? _buildRoutePill(app)
-                              : Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (Navigator.canPop(context)) ...[
-                                      Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: MapCircleButton(
-                                          icon: ZenjiIcons.arrowBack,
-                                          isDark: isDark,
-                                          tooltip: app.t('Back', 'Rudi'),
-                                          onTap: () => Navigator.pop(context),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                    ],
-                                    _buildSearchCard(app, compact: compact, accentBorder: false),
-                                  ],
-                                ),
+                          child: _buildRoutePill(app),
                         ),
                       ),
                     ).animate().fadeIn(duration: 250.ms).slideY(begin: -0.12, end: 0, duration: 250.ms),
                   ),
                 ),
 
-              // Full-screen Route composer (inspiration: search / keyboard mode)
-              if (searchActive)
+              // State 1: typing from/to — suggestions only, no ride list
+              if (showComposer)
                 Positioned.fill(
                   child: Material(
                     color: Colors.white,
@@ -1102,12 +1152,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               // ---------------------------------------------------------- map buttons
               Positioned(
                 right: sideGap + 2,
-                bottom: (_sheetH > 0 ? _sheetH : ZenjiMetrics.floatingNavClearance(context)) + 12,
+                bottom: (showRideSheet ? _sheetH : mq.padding.bottom) + 12,
                 child: AnimatedOpacity(
                   duration: const Duration(milliseconds: 180),
-                  opacity: searchActive ? 0 : 1,
+                  opacity: showComposer ? 0 : 1,
                   child: IgnorePointer(
-                    ignoring: searchActive,
+                    ignoring: showComposer,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1133,10 +1183,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
 
               // Honest hint if Google *and* OSRM were unreachable.
-              if (route != null && !route.followsRoads && !searchActive)
+              if (route != null && !route.followsRoads && showRideSheet)
                 Positioned(
                   left: sideGap + 2,
-                  bottom: (_sheetH > 0 ? _sheetH : ZenjiMetrics.floatingNavClearance(context)) + 14,
+                  bottom: _sheetH + 14,
                   child: RouteInfoChip(
                     duration: route.durationLabel,
                     distance: route.distanceLabel,
@@ -1145,40 +1195,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                 ),
 
-              // ---------------------------------------------------------- bottom sheet
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: IgnorePointer(
-                  ignoring: searchActive,
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: ZenjiMetrics.floatingNavClearance(context)),
-                    child: AnimatedSlide(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      offset: searchActive ? const Offset(0, 1) : Offset.zero,
-                      child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 160),
-                        opacity: searchActive ? 0 : 1,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: panelWidth,
-                            maxHeight: box.maxHeight * (compact ? 0.55 : 0.48),
-                          ),
-                          child: SizeReporter(
-                            onHeight: (h) {
-                              final total = h + ZenjiMetrics.floatingNavClearance(context);
-                              final sheetJustLanded = _sheetH < 40 && total > 40;
-                              if ((total - _sheetH).abs() > 1 && mounted) setState(() => _sheetH = total);
-                              if (sheetJustLanded) _autoZoomToRider();
-                            },
-                            child: _buildRideSheet(app, isDark, compact, accent),
-                          ),
-                        ),
-                      ),
+              // Ride sheet sits on the screen bottom (book-a-ride covers the hub nav).
+              if (showRideSheet)
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: panelWidth,
+                      maxHeight: box.maxHeight * (compact ? 0.58 : 0.52),
+                    ),
+                    child: SizeReporter(
+                      onHeight: (h) {
+                        final sheetJustLanded = _sheetH < 40 && h > 40;
+                        if ((h - _sheetH).abs() > 1 && mounted) setState(() => _sheetH = h);
+                        if (sheetJustLanded) _autoZoomToRider();
+                      },
+                      child: _buildRideSheet(app, isDark, compact, accent),
                     ),
                   ),
                 ),
-              ),
             ],
           );
         }),
@@ -1199,31 +1234,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     return Material(
       color: Colors.white,
+      elevation: 2,
+      shadowColor: Colors.black26,
       borderRadius: BorderRadius.circular(28),
       child: InkWell(
         borderRadius: BorderRadius.circular(28),
-        onTap: () => _toFocus.requestFocus(),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: _line),
-          ),
+        onTap: () => _openRouteComposer(),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
           child: Row(
             children: [
               IconButton(
                 visualDensity: VisualDensity.compact,
-                tooltip: app.t('Close', 'Funga'),
+                tooltip: app.t('Back', 'Rudi'),
                 onPressed: () {
                   if (Navigator.canPop(context)) {
                     Navigator.pop(context);
                   } else {
                     _clearDestination();
+                    _openRouteComposer();
                   }
                 },
                 icon: const ZIcon(
                   ZenjiIcons.close,
-                  size: ZIcon.fieldSize,
+                  size: 20,
                   color: _text,
                   strokeWidth: ZIcon.fieldStroke,
                 ),
@@ -1237,7 +1271,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   style: ZenjiType.text(size: 14, weight: FontWeight.w700, color: look.ink),
                 ),
               ),
-              const SizedBox(width: 44),
+              const SizedBox(width: 36),
             ],
           ),
         ),
@@ -1255,7 +1289,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           child: Row(
             children: [
               IconButton(
-                onPressed: () => FocusScope.of(context).unfocus(),
+                onPressed: _closeRouteComposer,
                 icon: const ZIcon(
                   ZenjiIcons.close,
                   size: 20,
@@ -1550,11 +1584,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  // ------------------------------------------------------------------ bottom sheet
+  // ------------------------------------------------------------------ bottom sheet (rides state)
+
+  String _rideTagline(AppProvider app, String id, int seats) {
+    switch (id) {
+      case 'boda':
+        return app.t('2-wheel rides', 'Safari za magurudumu 2');
+      case 'bajaji':
+        return app.t('3-wheel rides', 'Safari za magurudumu 3');
+      default:
+        return seats == 1 ? app.t('1 seat', 'Kiti 1') : app.t('$seats seats', 'Viti $seats');
+    }
+  }
 
   Widget _buildRideSheet(AppProvider app, bool isDark, bool compact, Color accent) {
     final look = ZenjiTheme.of(context);
-    final hPad = compact ? 14.0 : 18.0;
+    final hPad = compact ? 14.0 : 16.0;
     final paymentName = AppConstants.paymentMethods
         .firstWhere(
           (m) => m['id'] == _paymentMethod,
@@ -1563,27 +1608,42 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         .toString();
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(ZenjiMetrics.radiusSheet)),
-        border: Border(top: BorderSide(color: _line)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(ZenjiMetrics.radiusSheet)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Container(
             width: 40,
             height: 4,
             decoration: BoxDecoration(color: _line, borderRadius: BorderRadius.circular(2)),
           ),
           Flexible(
-            child: ListView.separated(
-              padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 4),
+            child: ListView.builder(
+              padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 4),
               shrinkWrap: true,
               itemCount: AppConstants.rideTypes.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, color: _line),
-              itemBuilder: (_, i) => _rideTile(app, AppConstants.rideTypes[i], compact),
+              itemBuilder: (_, i) {
+                final ride = AppConstants.rideTypes[i];
+                final selected = _selectedRideType == (ride['id'] ?? '').toString();
+                return Column(
+                  children: [
+                    _rideTile(app, ride, compact),
+                    if (!selected && i < AppConstants.rideTypes.length - 1)
+                      const Divider(height: 1, color: _line),
+                  ],
+                );
+              },
             ),
           ),
           if (app.pendingPromoCode != null)
@@ -1611,75 +1671,45 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ],
               ),
             ),
-          if (app.activeRide != null && app.activeRide!.isActive)
-            Padding(
-              padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 6),
-              child: Material(
-                color: look.actionWash,
-                borderRadius: BorderRadius.circular(14),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => RideDetailsScreen(existingRide: app.activeRide)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                    child: Row(
-                      children: [
-                        ZIcon(ZenjiIcons.activeRide, color: look.action, size: 20, strokeWidth: ZIcon.fieldStroke),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            app.t('Active ride · ${app.activeRide!.status}', 'Safari hai · ${app.activeRide!.status}'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ZenjiType.text(size: 14, weight: FontWeight.w700, color: _text),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(hPad, 8, hPad, compact ? 8 : 12),
+              child: Row(
+                children: [
+                  InkWell(
+                    onTap: _pickPaymentMethod,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            paymentName,
+                            style: ZenjiType.text(size: 15, weight: FontWeight.w600, color: _text),
                           ),
-                        ),
-                        const ZIcon(ZenjiIcons.chevron, size: 18, color: _textSoft, strokeWidth: ZIcon.fieldStroke),
-                      ],
+                          const SizedBox(width: 2),
+                          const ZIcon(
+                            ZenjiIcons.arrowDown,
+                            size: 16,
+                            color: _textSoft,
+                            strokeWidth: ZIcon.fieldStroke,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: LoadingButton(
+                      text: _bookLabel(app),
+                      isLoading: _searching,
+                      onPressed: _requestRide,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(hPad, 6, hPad, compact ? 12 : 16),
-            child: Row(
-              children: [
-                InkWell(
-                  onTap: _pickPaymentMethod,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          paymentName,
-                          style: ZenjiType.text(size: 14, weight: FontWeight.w600, color: _text),
-                        ),
-                        const SizedBox(width: 2),
-                        const ZIcon(
-                          ZenjiIcons.arrowDown,
-                          size: 16,
-                          color: _textSoft,
-                          strokeWidth: ZIcon.fieldStroke,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: LoadingButton(
-                    text: _bookLabel(app),
-                    isLoading: _searching,
-                    onPressed: _requestRide,
-                  ),
-                ),
-              ],
             ),
           ),
         ],
@@ -1695,88 +1725,101 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final fare = _fares[id];
     final hasQuoteContext = _toLat != null && context.read<AppProvider>().currentLat != 0;
     final seats = (r['seats'] as int?) ?? 1;
-    final seatLabel = seats == 1 ? app.t('1 seat', 'Kiti 1') : app.t('$seats seats', 'Viti $seats');
-    final String subtitle;
+    final tagline = _rideTagline(app, id, seats);
+
+    final String meta;
     if (_fares.containsKey(id) && fare == null) {
-      subtitle = app.t('Tap to retry quote', 'Gusa kujaribu tena');
+      meta = app.t('Tap to retry quote', 'Gusa kujaribu tena');
     } else if (!_fares.containsKey(id) && hasQuoteContext) {
-      subtitle = app.t('Getting quote…', 'Inapata bei…');
-    } else if (fare != null && _eta != null) {
-      subtitle = '$_eta min · $seatLabel';
+      meta = app.t('Getting quote…', 'Inapata bei…');
+    } else if (_eta != null) {
+      meta = '$_eta min · $seats · $tagline';
     } else {
-      subtitle = seatLabel;
+      meta = '$seats · $tagline';
     }
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => _selectRide(id),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          margin: EdgeInsets.symmetric(vertical: selected ? 4 : 0),
-          padding: EdgeInsets.symmetric(horizontal: 10, vertical: compact ? 10 : 12),
-          decoration: BoxDecoration(
-            color: selected ? look.actionWash : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
-            border: selected ? Border.all(color: look.action, width: 1.5) : null,
-          ),
-          child: Row(
-            children: [
-              Builder(builder: (_) {
-                final icon3d = r['icon3d'] as String?;
-                const tileSize = 42.0;
-                if (icon3d != null) {
-                  return Zenji3dIcon(asset: icon3d, size: tileSize, padding: 2, backgroundColor: Colors.transparent, borderRadius: 12);
-                }
-                return ZIcon(
-                  r['icon'] as ZenjiIconData,
-                  size: 24,
-                  color: look.action,
-                  strokeWidth: ZIcon.fieldStroke,
-                );
-              }),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            (app.isSwahili ? r['nameSw'] : r['name']).toString(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ZenjiType.rideName(_text),
-                          ),
-                        ),
-                        if (recommended) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: look.action,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              app.t('RECOMMENDED', 'IMEPENDEKEZWA'),
-                              style: ZenjiType.text(size: 9, weight: FontWeight.w700, color: Colors.white),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: ZenjiType.meta(_textSoft)),
-                  ],
-                ),
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: selected ? 6 : 2),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => _selectRide(id),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: compact ? 10 : 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: selected ? look.action : Colors.transparent,
+                width: selected ? 1.5 : 0,
               ),
-              const SizedBox(width: 8),
-              if (fare != null)
-                Text(formatTzs(fare), style: ZenjiType.price(_text))
-              else if (_fares.isEmpty && hasQuoteContext)
-                SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: look.action)),
-            ],
+            ),
+            child: Row(
+              children: [
+                Builder(builder: (_) {
+                  final icon3d = r['icon3d'] as String?;
+                  if (icon3d != null) {
+                    return Zenji3dIcon(
+                      asset: icon3d,
+                      size: 48,
+                      padding: 0,
+                      backgroundColor: Colors.transparent,
+                      borderRadius: 12,
+                    );
+                  }
+                  return ZIcon(
+                    r['icon'] as ZenjiIconData,
+                    size: 28,
+                    color: look.action,
+                    strokeWidth: ZIcon.fieldStroke,
+                  );
+                }),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              (app.isSwahili ? r['nameSw'] : r['name']).toString(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: ZenjiType.rideName(_text),
+                            ),
+                          ),
+                          if (recommended) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: look.action,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                app.t('RECOMMENDED', 'IMEPENDEKEZWA'),
+                                style: ZenjiType.text(size: 9, weight: FontWeight.w700, color: Colors.white),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: ZenjiType.meta(_textSoft)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                if (fare != null)
+                  Text(formatTzs(fare), style: ZenjiType.price(_text))
+                else if (_fares.isEmpty && hasQuoteContext)
+                  SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: look.action)),
+              ],
+            ),
           ),
         ),
       ),

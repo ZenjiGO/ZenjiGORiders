@@ -27,21 +27,21 @@ class _RideSplash {
 
 const _slides = <_RideSplash>[
   _RideSplash(
-    image: 'assets/icons/3d/boda.png',
+    image: 'assets/images/splash_boda_stone_town.jpg',
     titleEn: 'Boda across Stone Town',
     titleSw: 'Boda katika Stone Town',
     bodyEn: 'Weave through the alleys fast — quick pickups for short trips around Unguja.',
     bodySw: 'Pitia vijia kwa haraka — safari fupi za haraka Unguja kote.',
   ),
   _RideSplash(
-    image: 'assets/icons/3d/bajaji.png',
+    image: 'assets/images/splash_bajaji_stone_town.jpg',
     titleEn: 'Bajaji for island days',
     titleSw: 'Bajaji kwa siku za kisiwa',
     bodyEn: 'Room for friends and bags. Comfortable rides between beach, market, and home.',
     bodySw: 'Nafasi kwa marafiki na mizigo. Safari starehe kati ya pwani, soko na nyumbani.',
   ),
   _RideSplash(
-    image: 'assets/icons/3d/taxi.png',
+    image: 'assets/images/splash_taxi_stone_town.jpg',
     titleEn: 'Taxi when you need space',
     titleSw: 'Teksi unapohitaji nafasi',
     bodyEn: 'Air-conditioned trips across Zanzibar — airport, hotels, and longer journeys.',
@@ -242,19 +242,19 @@ class _SplashSlide extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Image.asset(
-          'assets/images/zanzibar_stone_town_aerial.jpg',
+          slide.image,
           fit: BoxFit.cover,
           alignment: Alignment.center,
           errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1C1915)),
         ),
-        // Soft mid wash so the 3D ride stays readable.
+        // Soft top wash for logo / skip.
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.center,
               colors: [
-                Colors.black.withValues(alpha: 0.25),
+                Colors.black.withValues(alpha: 0.35),
                 Colors.transparent,
               ],
             ),
@@ -268,50 +268,39 @@ class _SplashSlide extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [
                 Colors.transparent,
-                Colors.black.withValues(alpha: 0.15),
-                Colors.black.withValues(alpha: 0.72),
-                Colors.black.withValues(alpha: 0.92),
+                Colors.black.withValues(alpha: 0.2),
+                Colors.black.withValues(alpha: 0.78),
+                Colors.black.withValues(alpha: 0.94),
               ],
-              stops: const [0.35, 0.52, 0.72, 1],
+              stops: const [0.42, 0.58, 0.78, 1],
             ),
           ),
         ),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 72, 24, 140),
-            child: Column(
-              children: [
-                const Spacer(flex: 2),
-                Image.asset(
-                  slide.image,
-                  height: 210,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const SizedBox(height: 210),
-                ),
-                const Spacer(flex: 3),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        app.t(slide.titleEn, slide.titleSw),
-                        style: ZenjiType.text(
-                          size: 28,
-                          weight: FontWeight.w800,
-                          color: Colors.white,
-                        ).copyWith(height: 1.15),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        app.t(slide.bodyEn, slide.bodySw),
-                        style: ZenjiType.body(Colors.white.withValues(alpha: 0.82))
-                            .copyWith(height: 1.45, fontSize: 15),
-                      ),
-                    ],
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    app.t(slide.titleEn, slide.titleSw),
+                    style: ZenjiType.text(
+                      size: 28,
+                      weight: FontWeight.w800,
+                      color: Colors.white,
+                    ).copyWith(height: 1.15),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  Text(
+                    app.t(slide.bodyEn, slide.bodySw),
+                    style: ZenjiType.body(Colors.white.withValues(alpha: 0.85))
+                        .copyWith(height: 1.45, fontSize: 15),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

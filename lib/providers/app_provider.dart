@@ -63,6 +63,41 @@ class AppProvider extends ChangeNotifier {
   String get currentAddress => _currentAddress;
   bool get locationGranted => _locationGranted;
 
+  /// Home hub service tiles: most recently used first.
+  static const List<String> defaultServiceOrder = ['delivery', 'rides', 'tours', 'offers'];
+  final Map<String, int> _serviceUsedAt = {};
+  String _lastRideType = 'boda';
+
+  String get lastRideType => _lastRideType;
+
+  List<String> orderedServices([List<String>? fallback]) {
+    final base = fallback ?? defaultServiceOrder;
+    final ranked = List<String>.from(base);
+    ranked.sort((a, b) {
+      final aAt = _serviceUsedAt[a] ?? 0;
+      final bAt = _serviceUsedAt[b] ?? 0;
+      if (aAt != bAt) return bAt.compareTo(aAt);
+      return base.indexOf(a).compareTo(base.indexOf(b));
+    });
+    return ranked;
+  }
+
+  Future<void> markServiceUsed(String service, {String? rideType}) async {
+    final key = service.trim().toLowerCase();
+    if (key.isEmpty) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    _serviceUsedAt[key] = now;
+    if (rideType != null && rideType.trim().isNotEmpty) {
+      _lastRideType = rideType.trim().toLowerCase();
+    }
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('serviceUsed_$key', now);
+    if (rideType != null && rideType.trim().isNotEmpty) {
+      await prefs.setString('lastRideType', _lastRideType);
+    }
+  }
+
 
   AppProvider() {
     _loadPrefs();
@@ -85,6 +120,11 @@ class AppProvider extends ChangeNotifier {
     _isAuthenticated = prefs.getBool('isAuthenticated') ?? false;
     _notificationsEnabled = prefs.getBool('notifications') ?? true;
     _locationGranted = prefs.getBool('locationGranted') ?? false;
+    for (final id in defaultServiceOrder) {
+      final usedAt = prefs.getInt('serviceUsed_$id');
+      if (usedAt != null) _serviceUsedAt[id] = usedAt;
+    }
+    _lastRideType = (prefs.getString('lastRideType') ?? 'boda').toLowerCase();
     if (_isAuthenticated) {
       try {
         final r = await ApiClient.request('GET', '/rider/me');
@@ -336,7 +376,7 @@ class AppProvider extends ChangeNotifier {
     _activeRide = ride;
     _pendingPromoCode = null;
     _pendingDiscount = 0;
-    notifyListeners();
+    await markServiceUsed('rides', rideType: rideType);
     return ride;
   }
 
@@ -384,6 +424,19 @@ class AppProvider extends ChangeNotifier {
           createdAt: m['created_at'] != null ? DateTime.tryParse(m['created_at'].toString()) : null,
         );
       }).toList();
+      if (_rideHistory.isNotEmpty) {
+        final latest = _rideHistory.first;
+        final type = latest.rideType.trim().toLowerCase();
+        if (type.isNotEmpty) _lastRideType = type;
+        final rideMs = latest.createdAt.millisecondsSinceEpoch;
+        if ((_serviceUsedAt['rides'] ?? 0) < rideMs) {
+          _serviceUsedAt['rides'] = rideMs;
+        }
+        SharedPreferences.getInstance().then((prefs) async {
+          await prefs.setString('lastRideType', _lastRideType);
+          await prefs.setInt('serviceUsed_rides', _serviceUsedAt['rides']!);
+        });
+      }
       notifyListeners();
     } catch (_) {}
   }

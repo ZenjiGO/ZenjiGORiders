@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api/rider_api.dart';
 import '../../core/theme/zenji_3d_icons.dart';
 import '../../core/theme/zenji_icons.dart';
 import '../../core/theme/zenji_theme.dart';
@@ -16,6 +15,7 @@ import '../profile/saved_locations_screen.dart';
 import '../ride/ride_details_screen.dart';
 import '../wallet/wallet_screen.dart';
 import 'home_screen.dart';
+import 'notifications_screen.dart';
 
 /// The rider's front door. No map: services, balance, and where they are going.
 /// The map opens only when they start a ride.
@@ -117,7 +117,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
     final hello = name.isEmpty
         ? app.t('Hello', 'Habari')
         : app.t('Hello, $name', 'Habari, $name');
-    final helloStyle = ZenjiType.text(size: 24, weight: FontWeight.w700, height: 1.15, color: look.ink);
+    final helloStyle = ZenjiType.text(size: 24, weight: FontWeight.w600, height: 1.15, color: look.ink);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -171,7 +171,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(formatTzs(app.walletBalance), style: ZenjiType.text(size: 18, weight: FontWeight.w800, color: look.ink)),
+                    Text(formatTzs(app.walletBalance), style: ZenjiType.text(size: 18, weight: FontWeight.w600, color: look.ink)),
                     const SizedBox(height: 2),
                     Text(app.t('View my balance', 'Angalia salio'), style: look.meta),
                   ],
@@ -184,7 +184,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('$trips', style: ZenjiType.text(size: 18, weight: FontWeight.w800, color: look.ink)),
+                    Text('$trips', style: ZenjiType.text(size: 18, weight: FontWeight.w600, color: look.ink)),
                     const SizedBox(height: 2),
                     Text(app.t('trips', 'safari'), style: look.meta),
                   ],
@@ -198,32 +198,49 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
   }
 
   Widget _services(AppProvider app, ZenjiTheme look) {
-    final tiles = [
-      _Service(
+    final byId = <String, _Service>{
+      'delivery': _Service(
         asset: Zenji3dIcons.parcel,
         title: app.t('Delivery', 'Usafirishaji'),
         subtitle: app.t('Send or receive', 'Tuma au pokea'),
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ParcelScreen())),
+        onTap: () {
+          app.markServiceUsed('delivery');
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const ParcelScreen()));
+        },
       ),
-      _Service(
-        asset: Zenji3dIcons.taxi,
-        title: app.t('Rides', 'Safari'),
-        subtitle: app.t('Let’s get moving', 'Twende sasa'),
-        onTap: () => _openRide(),
-      ),
-      _Service(
+      'rides': _rideService(app),
+      'tours': _Service(
         asset: Zenji3dIcons.tours,
         title: app.t('Tours', 'Ziara'),
         subtitle: app.t('Island trips', 'Ziara za kisiwa'),
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TourPackagesScreen())),
+        onTap: () {
+          app.markServiceUsed('tours');
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const TourPackagesScreen()));
+        },
       ),
-      _Service(
+      'offers': _Service(
         asset: Zenji3dIcons.offers,
         title: app.t('Offers', 'Ofa'),
         subtitle: app.t('Deals for you', 'Ofa zako'),
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PromotionsScreen())),
+        onTap: () {
+          app.markServiceUsed('offers');
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const PromotionsScreen()));
+        },
       ),
+    };
+    final tiles = [
+      for (final id in app.orderedServices())
+        if (byId[id] != null) byId[id]!,
     ];
+    while (tiles.length < 4) {
+      for (final id in AppProvider.defaultServiceOrder) {
+        if (tiles.length >= 4) break;
+        final tile = byId[id];
+        if (tile != null && !tiles.contains(tile)) tiles.add(tile);
+      }
+      break;
+    }
+
     Widget row(_Service left, _Service right) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,6 +258,32 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
         const SizedBox(height: 12),
         row(tiles[2], tiles[3]),
       ],
+    );
+  }
+
+  _Service _rideService(AppProvider app) {
+    final type = app.lastRideType;
+    final asset = Zenji3dIcons.forRideType(type) ?? Zenji3dIcons.taxi;
+    final title = switch (type) {
+      'boda' => app.t('Boda', 'Boda'),
+      'bajaji' => app.t('Bajaji', 'Bajaji'),
+      'taxi' || 'airport' => app.t('Taxi', 'Teksi'),
+      _ => app.t('Rides', 'Safari'),
+    };
+    final subtitle = switch (type) {
+      'boda' => app.t('Quick ride', 'Safari ya haraka'),
+      'bajaji' => app.t('Easy trip', 'Safari rahisi'),
+      'taxi' || 'airport' => app.t('Comfort ride', 'Safari ya starehe'),
+      _ => app.t('Let’s get moving', 'Twende sasa'),
+    };
+    return _Service(
+      asset: asset,
+      title: title,
+      subtitle: subtitle,
+      onTap: () {
+        app.markServiceUsed('rides', rideType: type);
+        _openRide();
+      },
     );
   }
 
@@ -267,7 +310,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: ZenjiType.text(size: 16, weight: FontWeight.w700, color: look.ink),
+                style: ZenjiType.text(size: 16, weight: FontWeight.w600, color: look.ink),
               ),
               const SizedBox(height: 2),
               Text(
@@ -300,7 +343,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
               Expanded(
                 child: Text(
                   app.t('Where are you going?', 'Unakwenda wapi?'),
-                  style: ZenjiType.text(size: 17, weight: FontWeight.w700, color: look.ink),
+                  style: ZenjiType.text(size: 16, weight: FontWeight.w500, color: look.ink),
                 ),
               ),
             ],
@@ -336,7 +379,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ZenjiType.text(size: 15, weight: FontWeight.w700, color: look.ink)),
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ZenjiType.text(size: 15, weight: FontWeight.w500, color: look.ink)),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
@@ -389,6 +432,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
   }
 
   void _openRide({String? address, double? lat, double? lng, bool focusDestination = false}) {
+    context.read<AppProvider>().markServiceUsed('rides');
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -416,43 +460,10 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const SavedLocationsScreen()));
   }
 
-  Future<void> _openNotifications() async {
-    final app = context.read<AppProvider>();
-    List<dynamic> items = const [];
-    try {
-      items = await RiderApi.notifications();
-    } catch (_) {
-      items = const [];
-    }
-    if (!mounted) return;
-    final look = ZenjiTheme.of(context);
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: look.card,
-      showDragHandle: true,
-      builder: (ctx) {
-        if (items.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-            child: Text(app.t('No new updates', 'Hakuna taarifa mpya'), style: ZenjiType.text(size: 16, weight: FontWeight.w600, color: look.ink)),
-          );
-        }
-        return ListView.separated(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 24),
-          itemCount: items.length,
-          separatorBuilder: (_, __) => Divider(height: 1, color: look.line),
-          itemBuilder: (_, index) {
-            final item = items[index];
-            final title = item is Map
-                ? (item['title'] ?? item['message'] ?? item['body'] ?? item['text'] ?? '').toString()
-                : item.toString();
-            return ListTile(
-              title: Text(title.isEmpty ? app.t('Update', 'Taarifa') : title, style: ZenjiType.text(size: 15, weight: FontWeight.w600, color: look.ink)),
-            );
-          },
-        );
-      },
+  void _openNotifications() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const NotificationsScreen()),
     );
   }
 }

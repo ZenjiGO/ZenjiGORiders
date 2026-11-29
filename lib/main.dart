@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -12,13 +14,14 @@ import 'services/push_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setPreferredOrientations([
+  await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  // FCM + local notifications (background live-tracking, ride status, offers)
-  await PushService.instance.init();
   runApp(const ZenjiGOApp());
+  // Push setup can wait on APNs or a missing Firebase config. Doing that
+  // before runApp keeps iOS on the launch screen, so the UI never appears.
+  unawaited(PushService.instance.init());
 }
 
 class ZenjiGOApp extends StatelessWidget {

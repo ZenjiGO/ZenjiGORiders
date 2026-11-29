@@ -52,12 +52,14 @@ class PushService {
       }
 
       final messaging = FirebaseMessaging.instance;
-      final settings = await messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-        provisional: false,
-      );
+      final settings = await messaging
+          .requestPermission(
+            alert: true,
+            badge: true,
+            sound: true,
+            provisional: false,
+          )
+          .timeout(const Duration(seconds: 8));
       debugPrint('[Push] Notification authorization: ${settings.authorizationStatus}');
 
       await messaging.setForegroundNotificationPresentationOptions(
@@ -66,7 +68,7 @@ class PushService {
         sound: true,
       );
 
-      final token = await messaging.getToken();
+      final token = await messaging.getToken().timeout(const Duration(seconds: 8));
       debugPrint('[Push] FCM token available: ${token != null && token.isNotEmpty}');
       if (token != null && token.isNotEmpty) {
         await _registerToken(token);
