@@ -78,7 +78,7 @@ class BeachAtmosphere extends StatelessWidget {
               height: 260,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: look.sand.withValues(alpha: 0.16),
+                color: const Color(0xFF9CA3AF).withValues(alpha: 0.14),
               ),
             ),
           ),

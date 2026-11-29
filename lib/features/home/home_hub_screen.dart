@@ -117,42 +117,37 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
     final hello = name.isEmpty
         ? app.t('Hello', 'Habari')
         : app.t('Hello, $name', 'Habari, $name');
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+    final helloStyle = ZenjiType.text(size: 24, weight: FontWeight.w700, height: 1.15, color: look.ink);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                hello,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: ZenjiType.text(size: 26, weight: FontWeight.w700, height: 1.15, color: look.ink),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                app.t('Let’s get moving', 'Twende pamoja'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: ZenjiType.text(size: 15, weight: FontWeight.w600, height: 1.2, color: look.action),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        Material(
-          color: Colors.transparent,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: _openNotifications,
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: ZIcon(ZenjiIcons.notifications, color: look.action, size: 26),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Text(hello, maxLines: 1, overflow: TextOverflow.ellipsis, style: helloStyle),
             ),
-          ),
+            const SizedBox(width: 8),
+            Material(
+              color: Colors.transparent,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: _openNotifications,
+                child: SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: ZIcon(ZenjiIcons.notifications, color: look.ink, size: 18),
+                ),
+              ),
+            ),
+          ],
+        ),
+        Text(
+          app.t('Let’s get moving', 'Twende pamoja'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: ZenjiType.text(size: 14, weight: FontWeight.w500, height: 1.2, color: look.mist),
         ),
       ],
     );
@@ -189,7 +184,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('$trips', style: ZenjiType.text(size: 18, weight: FontWeight.w800, color: look.action)),
+                    Text('$trips', style: ZenjiType.text(size: 18, weight: FontWeight.w800, color: look.ink)),
                     const SizedBox(height: 2),
                     Text(app.t('trips', 'safari'), style: look.meta),
                   ],
@@ -280,7 +275,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: look.meta,
+                style: ZenjiType.text(size: 13, weight: FontWeight.w400, color: look.mist),
               ),
             ],
           ),
@@ -300,12 +295,12 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              ZIcon(ZenjiIcons.search, color: look.mist, size: 22),
+              ZIcon(ZenjiIcons.search, color: look.ink, size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   app.t('Where are you going?', 'Unakwenda wapi?'),
-                  style: ZenjiType.text(size: 16, weight: FontWeight.w500, color: look.mist),
+                  style: ZenjiType.text(size: 17, weight: FontWeight.w700, color: look.ink),
                 ),
               ),
             ],
@@ -330,10 +325,11 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
-            SizedBox(
+            Container(
               width: 40,
               height: 40,
-              child: Center(child: ZIcon(icon, color: look.ink, size: 22)),
+              decoration: BoxDecoration(color: look.subtle, shape: BoxShape.circle),
+              child: Center(child: ZIcon(icon, color: look.ink, size: 20)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -346,7 +342,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: ZenjiType.text(size: 13, weight: FontWeight.w600, color: filled ? look.mist : look.action),
+                    style: ZenjiType.text(size: 13, weight: FontWeight.w400, color: look.mist),
                   ),
                 ],
               ),

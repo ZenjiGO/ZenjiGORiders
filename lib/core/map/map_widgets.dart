@@ -49,21 +49,26 @@ class MapCircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = ZenjiPalette.forBrightness(isDark);
     return Tooltip(
       message: tooltip ?? '',
       child: Material(
-        color: MapUi.panelColor(isDark),
-        elevation: 4,
-        shadowColor: Colors.black38,
-        shape: const CircleBorder(),
+        color: look.card,
+        elevation: 0,
+        shape: CircleBorder(side: BorderSide(color: look.line)),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: SizedBox(
-            width: 46,
-            height: 46,
+            width: 44,
+            height: 44,
             child: Center(
-              child: ZIcon(icon, size: 22, color: ZenjiPalette.forBrightness(isDark).ink),
+              child: ZIcon(
+                icon,
+                size: ZIcon.fieldSize,
+                color: look.mist,
+                strokeWidth: ZIcon.fieldStroke,
+              ),
             ),
           ),
         ),

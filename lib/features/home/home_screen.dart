@@ -11,7 +11,6 @@ import '../../core/map/map_markers.dart';
 import '../../core/map/map_style.dart';
 import '../../core/map/map_widgets.dart';
 import '../../core/map/route_utils.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/zenji_3d_icons.dart';
 import '../../core/theme/zenji_icons.dart';
 import '../../core/theme/zenji_theme.dart';
@@ -20,12 +19,11 @@ import '../../core/utils/money.dart';
 import '../../core/utils/directions_service.dart';
 import '../../core/utils/location_access.dart';
 import '../../core/api/rider_api.dart';
+import '../../core/widgets/loading_button.dart';
 import '../../providers/app_provider.dart';
+import '../../models/ride_model.dart';
 import '../../models/user_model.dart';
 import '../ride/ride_details_screen.dart';
-import '../extras/parcel_screen.dart';
-import '../extras/tour_packages_screen.dart';
-import '../extras/promotions_screen.dart';
 import '../payments/payment_methods_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -58,6 +56,11 @@ class _NearbyDriver {
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  /// Soft charcoal chrome — matches login/signup overlays.
+  static const Color _text = Color(0xFF3A3A3A);
+  static const Color _textSoft = Color(0xFF6F6F6F);
+  static const Color _line = Color(0xFFE8E8E8);
+
   final _fromCtrl = TextEditingController();
   final _toCtrl = TextEditingController();
   String? _selectedRideType = 'boda';
@@ -615,7 +618,33 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     final name = ride == null ? '' : (app.isSwahili ? ride['nameSw'] : ride['name']).toString();
     if (name.isEmpty) return app.t('Choose a ride', 'Chagua usafiri');
-    return app.t('Book $name', 'Weka $name');
+    return app.t('Select $name', 'Chagua $name');
+  }
+
+  Future<void> _applyDestination({
+    required String address,
+    required double lat,
+    required double lng,
+  }) async {
+    setState(() {
+      _toCtrl.text = address;
+      _toLat = lat;
+      _toLng = lng;
+      _estimatedFare = null;
+      _eta = null;
+      _fares = {};
+      _placeSuggestions = [];
+      _clearRouteState();
+    });
+    FocusScope.of(context).unfocus();
+    if (context.read<AppProvider>().currentLat != 0) await _loadAllQuotes();
+  }
+
+  String _shortAddress(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    final first = trimmed.split(',').first.trim();
+    return first.isEmpty ? trimmed : first;
   }
 
   void _selectRide(String rideType) {
@@ -754,77 +783,102 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _pickPaymentMethod() async {
     final app = context.read<AppProvider>();
+    final look = ZenjiTheme.of(context);
     final methods = app.user?.paymentMethods ?? const <PaymentMethodModel>[];
     final selected = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(ZenjiMetrics.radiusSheet)),
+      ),
       builder: (ctx) {
-        final accent = app.isDark ? AppColors.aquaGreen : AppColors.oceanTeal;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.grey.shade400, borderRadius: BorderRadius.circular(10))),
-              const SizedBox(height: 14),
-              Text(app.t('Choose payment method', 'Chagua njia ya malipo'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-              const SizedBox(height: 12),
-              ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Colors.white,
-                  child: Zenji3dIcon(asset: Zenji3dIcons.cash, size: 36, padding: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(color: _line, borderRadius: BorderRadius.circular(2)),
                 ),
-                title: Text(app.t('Cash', 'Fedha taslimu')),
-                subtitle: Text(app.t('Pay the driver after the ride', 'Lipa dereva baada ya safari')),
-                trailing: _paymentMethod == 'cash' ? ZIcon(ZenjiIcons.check, color: accent) : null,
-                onTap: () => Navigator.pop(ctx, 'cash'),
-              ),
-              if (app.walletBalance > 0)
+                const SizedBox(height: 14),
+                Text(
+                  app.t('Choose payment method', 'Chagua njia ya malipo'),
+                  style: ZenjiType.text(size: 18, weight: FontWeight.w700, color: _text),
+                ),
+                const SizedBox(height: 12),
                 ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: Colors.white,
-                    child: Zenji3dIcon(asset: Zenji3dIcons.wallet, size: 36, padding: 2),
+                  leading: const Zenji3dIcon(asset: Zenji3dIcons.cash, size: 40, padding: 2),
+                  title: Text(app.t('Cash', 'Fedha taslimu'), style: ZenjiType.body(_text)),
+                  subtitle: Text(
+                    app.t('Pay the driver after the ride', 'Lipa dereva baada ya safari'),
+                    style: ZenjiType.meta(_textSoft),
                   ),
-                  title: Text(app.t('ZenjiGO Wallet', 'Pochi ya ZenjiGO')),
-                  subtitle: Text('${formatTzs(app.walletBalance)} available'),
-                  trailing: _paymentMethod == 'wallet' ? ZIcon(ZenjiIcons.check, color: accent) : null,
-                  onTap: () => Navigator.pop(ctx, 'wallet'),
+                  trailing: _paymentMethod == 'cash'
+                      ? ZIcon(ZenjiIcons.check, color: look.action, size: 20, strokeWidth: ZIcon.fieldStroke)
+                      : null,
+                  onTap: () => Navigator.pop(ctx, 'cash'),
                 ),
-              ...methods.map((m) {
-                final isCard = m.type == 'bank';
-                final label = isCard ? app.t('Bank Card', 'Kadi ya benki') : (m.provider ?? app.t('Mobile Money', 'Pesa ya simu'));
-                final detail = isCard ? '•••• ${m.cardLast4 ?? ''}' : (m.accountNumber ?? '');
-                return ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: Colors.white,
-                    child: isCard
-                        ? ZIcon(ZenjiIcons.card, color: accent)
-                        : const Zenji3dIcon(asset: Zenji3dIcons.mobileMoney, size: 36, padding: 2),
+                if (app.walletBalance > 0)
+                  ListTile(
+                    leading: const Zenji3dIcon(asset: Zenji3dIcons.wallet, size: 40, padding: 2),
+                    title: Text(app.t('ZenjiGO Wallet', 'Pochi ya ZenjiGO'), style: ZenjiType.body(_text)),
+                    subtitle: Text('${formatTzs(app.walletBalance)} available', style: ZenjiType.meta(_textSoft)),
+                    trailing: _paymentMethod == 'wallet'
+                        ? ZIcon(ZenjiIcons.check, color: look.action, size: 20, strokeWidth: ZIcon.fieldStroke)
+                        : null,
+                    onTap: () => Navigator.pop(ctx, 'wallet'),
                   ),
-                  title: Text(label),
-                  subtitle: Text(detail),
-                  trailing: _paymentMethod == m.type ? ZIcon(ZenjiIcons.check, color: accent) : null,
-                  onTap: () => Navigator.pop(ctx, m.type),
-                );
-              }),
-              const SizedBox(height: 6),
-              OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => const PaymentMethodsScreen()));
-                },
-                icon: const ZIcon(ZenjiIcons.addCard),
-                label: Text(app.t('Add / manage payment methods', 'Ongeza / simamia njia za malipo')),
-              ),
-            ]),
+                ...methods.map((m) {
+                  final isCard = m.type == 'bank';
+                  final label = isCard
+                      ? app.t('Bank Card', 'Kadi ya benki')
+                      : (m.provider ?? app.t('Mobile Money', 'Pesa ya simu'));
+                  final detail = isCard ? '•••• ${m.cardLast4 ?? ''}' : (m.accountNumber ?? '');
+                  return ListTile(
+                    leading: isCard
+                        ? ZIcon(ZenjiIcons.card, color: look.action, size: 22, strokeWidth: ZIcon.fieldStroke)
+                        : const Zenji3dIcon(asset: Zenji3dIcons.mobileMoney, size: 40, padding: 2),
+                    title: Text(label, style: ZenjiType.body(_text)),
+                    subtitle: Text(detail, style: ZenjiType.meta(_textSoft)),
+                    trailing: _paymentMethod == m.type
+                        ? ZIcon(ZenjiIcons.check, color: look.action, size: 20, strokeWidth: ZIcon.fieldStroke)
+                        : null,
+                    onTap: () => Navigator.pop(ctx, m.type),
+                  );
+                }),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const PaymentMethodsScreen()));
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: look.action,
+                    side: const BorderSide(color: _line),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  icon: ZIcon(ZenjiIcons.addCard, size: 18, color: look.action, strokeWidth: ZIcon.fieldStroke),
+                  label: Text(
+                    app.t('Add / manage payment methods', 'Ongeza / simamia njia za malipo'),
+                    style: ZenjiType.text(size: 13, weight: FontWeight.w600, color: look.action),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
     );
     if (selected != null) setState(() => _paymentMethod = selected);
   }
+
   void _pickSavedDestination() async {
     final app = context.read<AppProvider>();
+    final look = ZenjiTheme.of(context);
     final locs = app.user?.savedLocations ?? [];
     if (locs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -834,20 +888,40 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     final picked = await showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(ZenjiMetrics.radiusSheet)),
+      ),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(color: _line, borderRadius: BorderRadius.circular(2)),
+            ),
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Text(app.t('Saved places', 'Maeneo yaliyohifadhiwa'), style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(
+                app.t('Saved places', 'Maeneo yaliyohifadhiwa'),
+                style: ZenjiType.text(size: 18, weight: FontWeight.w700, color: _text),
+              ),
             ),
-            ...locs.map((l) => ListTile(
-                  leading: const ZIcon(ZenjiIcons.savedFilled),
-                  title: Text(l.label),
-                  subtitle: Text(l.address),
-                  onTap: () => Navigator.pop(ctx, l),
-                )),
+            ...locs.map(
+              (l) => ListTile(
+                leading: ZIcon(
+                  ZenjiIcons.savedFilled,
+                  size: 20,
+                  color: look.action,
+                  strokeWidth: ZIcon.fieldStroke,
+                ),
+                title: Text(l.label, style: ZenjiType.body(_text)),
+                subtitle: Text(l.address, style: ZenjiType.meta(_textSoft)),
+                onTap: () => Navigator.pop(ctx, l),
+              ),
+            ),
             const SizedBox(height: 8),
           ],
         ),
@@ -969,63 +1043,61 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 markers: mapMarkers,
               ),
 
-              // ---------------------------------------------------------- top: search
-              Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: panelWidth),
-                  child: SafeArea(
-                    bottom: false,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(sideGap, 8, sideGap, 0),
-                      child: SizeReporter(
-                        onHeight: (h) {
-                          if ((h - _topH).abs() > 1 && mounted) setState(() => _topH = h);
-                        },
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (Navigator.canPop(context)) ...[
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: MapCircleButton(
-                                  icon: ZenjiIcons.arrowBack,
-                                  isDark: isDark,
-                                  tooltip: app.t('Back', 'Rudi'),
-                                  onTap: () => Navigator.pop(context),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                            ],
-                            _buildSearchCard(app, isDark, compact, box.maxHeight),
-                            if (!searchActive) ...[
-                              SizedBox(height: compact ? 8 : 12),
-                              SizedBox(
-                                height: 44,
-                                child: ListView(
-                                  scrollDirection: Axis.horizontal,
-                                  clipBehavior: Clip.none,
+              // ---------------------------------------------------------- top: route pill OR search card
+              if (!searchActive)
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: panelWidth),
+                    child: SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(sideGap, 8, sideGap, 0),
+                        child: SizeReporter(
+                          onHeight: (h) {
+                            if ((h - _topH).abs() > 1 && mounted) setState(() => _topH = h);
+                          },
+                          child: _toLat != null
+                              ? _buildRoutePill(app)
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    _chip3d(Zenji3dIcons.parcel, app.t('Parcel', 'Kifurushi'), () {
-                                      Navigator.push(context, MaterialPageRoute(builder: (_) => const ParcelScreen()));
-                                    }, isDark),
-                                    _chip3d(Zenji3dIcons.tours, app.t('Tours', 'Ziara'), () {
-                                      Navigator.push(context, MaterialPageRoute(builder: (_) => const TourPackagesScreen()));
-                                    }, isDark),
-                                    _chip3d(Zenji3dIcons.offers, app.t('Offers', 'Ofa'), () {
-                                      Navigator.push(context, MaterialPageRoute(builder: (_) => const PromotionsScreen()));
-                                    }, isDark),
+                                    if (Navigator.canPop(context)) ...[
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: MapCircleButton(
+                                          icon: ZenjiIcons.arrowBack,
+                                          isDark: isDark,
+                                          tooltip: app.t('Back', 'Rudi'),
+                                          onTap: () => Navigator.pop(context),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                    ],
+                                    _buildSearchCard(app, compact: compact, accentBorder: false),
                                   ],
                                 ),
-                              ),
-                            ],
-                          ],
                         ),
                       ),
                     ).animate().fadeIn(duration: 250.ms).slideY(begin: -0.12, end: 0, duration: 250.ms),
                   ),
                 ),
-              ),
+
+              // Full-screen Route composer (inspiration: search / keyboard mode)
+              if (searchActive)
+                Positioned.fill(
+                  child: Material(
+                    color: Colors.white,
+                    child: SafeArea(
+                      child: SizeReporter(
+                        onHeight: (h) {
+                          if ((h - _topH).abs() > 1 && mounted) setState(() => _topH = h);
+                        },
+                        child: _buildRouteComposer(app, compact, box.maxHeight),
+                      ),
+                    ),
+                  ),
+                ),
 
               // ---------------------------------------------------------- map buttons
               Positioned(
@@ -1114,155 +1186,336 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  // ------------------------------------------------------------------ search card
+  // ------------------------------------------------------------------ search / route composer
 
-  Widget _buildSearchCard(AppProvider app, bool isDark, bool compact, double availableHeight) {
-    final muted = MapUi.textSecondary(isDark);
-    final accent = MapUi.accent(isDark);
-    final suggestionMax = (availableHeight * (compact ? 0.28 : 0.34)).clamp(110.0, 300.0);
+  Widget _buildRoutePill(AppProvider app) {
+    final look = ZenjiTheme.of(context);
+    final from = _shortAddress(_fromCtrl.text.isEmpty
+        ? app.t('Pickup', 'Kuondoka')
+        : _fromCtrl.text);
+    final to = _shortAddress(_toCtrl.text.isEmpty
+        ? app.t('Dropoff', 'Kufika')
+        : _toCtrl.text);
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(16, compact ? 8 : 12, 8, compact ? 8 : 12),
-      decoration: BoxDecoration(
-        color: MapUi.panelColor(isDark),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.32 : 0.08),
-            blurRadius: 28,
-            offset: const Offset(0, 10),
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(28),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        onTap: () => _toFocus.requestFocus(),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: _line),
           ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _searchRow(
-            leading: Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-                border: Border.all(color: accent, width: 3.5),
-              ),
-            ),
-            hint: app.t('Pickup location', 'Eneo la kuchukuliwa'),
-            ctrl: _fromCtrl,
-            focus: _fromFocus,
-            onChanged: (v) => _searchPlaces(v, forPickup: true),
-            trailing: IconButton(
-              visualDensity: VisualDensity.compact,
-              tooltip: app.t('Use my location', 'Tumia eneo langu'),
-              icon: ZIcon(ZenjiIcons.gps, size: 19, color: accent),
-              onPressed: () {
-                FocusScope.of(context).unfocus();
-                _loadCurrentLocation();
-              },
-            ),
-          ),
-          Row(
+          child: Row(
             children: [
-              SizedBox(
-                width: 12,
-                child: Center(child: Container(width: 2, height: 14, color: muted.withValues(alpha: 0.35))),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: app.t('Close', 'Funga'),
+                onPressed: () {
+                  if (Navigator.canPop(context)) {
+                    Navigator.pop(context);
+                  } else {
+                    _clearDestination();
+                  }
+                },
+                icon: const ZIcon(
+                  ZenjiIcons.close,
+                  size: ZIcon.fieldSize,
+                  color: _text,
+                  strokeWidth: ZIcon.fieldStroke,
+                ),
               ),
-              const SizedBox(width: 12),
-              Expanded(child: Divider(height: 1, color: muted.withValues(alpha: 0.18))),
-              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  '$from → $to',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: ZenjiType.text(size: 14, weight: FontWeight.w700, color: look.ink),
+                ),
+              ),
+              const SizedBox(width: 44),
             ],
           ),
-          _searchRow(
-            leading: ZIcon(ZenjiIcons.destination, size: 18, color: accent),
-            hint: app.t('Where to?', 'Unakwenda wapi?'),
-            ctrl: _toCtrl,
-            focus: _toFocus,
-            emphasize: true,
-            onChanged: (v) => _searchPlaces(v, forPickup: false),
-            trailing: ValueListenableBuilder<TextEditingValue>(
-              valueListenable: _toCtrl,
-              builder: (_, v, __) => v.text.isEmpty
-                  ? const SizedBox(width: 40, height: 40)
-                  : IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: app.t('Clear', 'Futa'),
-                      icon: ZIcon(ZenjiIcons.close, size: 19, color: muted),
-                      onPressed: _clearDestination,
-                    ),
-            ),
-          ),
-          if (_placesLoading)
-            Padding(
-              padding: const EdgeInsets.only(top: 6, right: 8),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(minHeight: 2.5, color: accent, backgroundColor: accent.withValues(alpha: 0.15)),
-              ),
-            ),
-          if (_placeSuggestions.isNotEmpty)
-            Container(
-              margin: const EdgeInsets.only(top: 8, right: 8),
-              constraints: BoxConstraints(maxHeight: suggestionMax),
-              decoration: BoxDecoration(
-                color: MapUi.panelSubtle(isDark),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: ListView.separated(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                itemCount: _placeSuggestions.length,
-                separatorBuilder: (_, __) => Divider(height: 1, indent: 44, color: muted.withValues(alpha: 0.15)),
-                itemBuilder: (context, index) {
-                  final place = _placeSuggestions[index];
-                  final fmt = place['structured_formatting'];
-                  final mainText = (fmt is Map ? (fmt['main_text'] ?? place['description']) : place['description']).toString();
-                  final secondary = (fmt is Map ? (fmt['secondary_text'] ?? '') : '').toString();
-                  return InkWell(
-                    onTap: () => _selectPlace(place),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(color: accent.withValues(alpha: 0.13), shape: BoxShape.circle),
-                            child: ZIcon(ZenjiIcons.place, size: 17, color: accent),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(mainText,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                                if (secondary.isNotEmpty)
-                                  Text(secondary,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: 12, color: muted)),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
 
+  Widget _buildRouteComposer(AppProvider app, bool compact, double availableHeight) {
+    final look = ZenjiTheme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 8, 8),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: () => FocusScope.of(context).unfocus(),
+                icon: const ZIcon(
+                  ZenjiIcons.close,
+                  size: 20,
+                  color: _text,
+                  strokeWidth: ZIcon.fieldStroke,
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  app.t('Route', 'Njia'),
+                  textAlign: TextAlign.center,
+                  style: ZenjiType.text(size: 17, weight: FontWeight.w700, color: _text),
+                ),
+              ),
+              const SizedBox(width: 48),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: _buildSearchCard(app, compact: compact, accentBorder: true),
+        ),
+        if (_placesLoading)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                minHeight: 2,
+                color: look.action,
+                backgroundColor: look.actionWash,
+              ),
+            ),
+          ),
+        Expanded(
+          child: _placeSuggestions.isNotEmpty
+              ? _buildSuggestionList(availableHeight)
+              : _buildQuickPlaces(app),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSearchCard(
+    AppProvider app, {
+    required bool compact,
+    required bool accentBorder,
+  }) {
+    final look = ZenjiTheme.of(context);
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(12, compact ? 6 : 8, 6, compact ? 6 : 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: accentBorder ? look.action : _line, width: accentBorder ? 1.5 : 1),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Column(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      border: Border.all(color: look.action, width: 2.5),
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      color: _line,
+                    ),
+                  ),
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _searchRow(
+                    hint: app.t('Pickup location', 'Eneo la kuchukuliwa'),
+                    ctrl: _fromCtrl,
+                    focus: _fromFocus,
+                    onChanged: (v) => _searchPlaces(v, forPickup: true),
+                    trailing: IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: app.t('Use my location', 'Tumia eneo langu'),
+                      icon: ZIcon(
+                        ZenjiIcons.gps,
+                        size: ZIcon.fieldSize,
+                        color: _textSoft,
+                        strokeWidth: ZIcon.fieldStroke,
+                      ),
+                      onPressed: () {
+                        FocusScope.of(context).unfocus();
+                        _loadCurrentLocation();
+                      },
+                    ),
+                  ),
+                  const Divider(height: 1, color: _line),
+                  _searchRow(
+                    hint: app.t('Dropoff location', 'Mahali pa kushuka'),
+                    ctrl: _toCtrl,
+                    focus: _toFocus,
+                    emphasize: true,
+                    onChanged: (v) => _searchPlaces(v, forPickup: false),
+                    trailing: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _toCtrl,
+                      builder: (_, v, __) => v.text.isEmpty
+                          ? const SizedBox(width: 40, height: 40)
+                          : IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: app.t('Clear', 'Futa'),
+                              icon: const ZIcon(
+                                ZenjiIcons.close,
+                                size: ZIcon.fieldSize,
+                                color: _textSoft,
+                                strokeWidth: ZIcon.fieldStroke,
+                              ),
+                              onPressed: _clearDestination,
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSuggestionList(double availableHeight) {
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(8, 12, 8, 24),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      itemCount: _placeSuggestions.length,
+      separatorBuilder: (_, __) => const Divider(height: 1, indent: 52, color: _line),
+      itemBuilder: (context, index) {
+        final place = _placeSuggestions[index];
+        final fmt = place['structured_formatting'];
+        final mainText =
+            (fmt is Map ? (fmt['main_text'] ?? place['description']) : place['description']).toString();
+        final secondary = (fmt is Map ? (fmt['secondary_text'] ?? '') : '').toString();
+        return ListTile(
+          leading: const ZIcon(
+            ZenjiIcons.place,
+            size: ZIcon.fieldSize,
+            color: _textSoft,
+            strokeWidth: ZIcon.fieldStroke,
+          ),
+          title: Text(
+            mainText,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ZenjiType.text(size: 14, weight: FontWeight.w600, color: _text),
+          ),
+          subtitle: secondary.isEmpty
+              ? null
+              : Text(secondary, maxLines: 1, overflow: TextOverflow.ellipsis, style: ZenjiType.meta(_textSoft)),
+          onTap: () => _selectPlace(place),
+        );
+      },
+    );
+  }
+
+  Widget _buildQuickPlaces(AppProvider app) {
+    final saved = app.user?.savedLocations ?? const <SavedLocationModel>[];
+    SavedLocationModel? home;
+    for (final loc in saved) {
+      if (loc.label.toLowerCase() == 'home') {
+        home = loc;
+        break;
+      }
+    }
+    final recents = <RideModel>[];
+    for (final ride in app.rideHistory) {
+      if (ride.toAddress.trim().isEmpty || ride.toLat == 0 || ride.toLng == 0) continue;
+      recents.add(ride);
+      if (recents.length >= 6) break;
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      children: [
+        if (home != null && home.lat != null && home.lng != null) ...[
+          _quickPlaceTile(
+            icon: ZenjiIcons.home,
+            title: app.t('Home', 'Nyumbani'),
+            subtitle: home.address,
+            onTap: () {
+              final place = home!;
+              _applyDestination(address: place.address, lat: place.lat!, lng: place.lng!);
+            },
+          ),
+          if (recents.isNotEmpty) const Divider(height: 1, indent: 52, color: _line),
+        ],
+        for (var i = 0; i < recents.length; i++) ...[
+          if (i > 0) const Divider(height: 1, indent: 52, color: _line),
+          Builder(builder: (_) {
+            final ride = recents[i];
+            return _quickPlaceTile(
+              icon: ZenjiIcons.history,
+              title: _shortAddress(ride.toAddress),
+              subtitle: ride.toAddress,
+              onTap: () => _applyDestination(
+                address: ride.toAddress,
+                lat: ride.toLat,
+                lng: ride.toLng,
+              ),
+            );
+          }),
+        ],
+        if (home == null && recents.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              app.t('Search for a dropoff location', 'Tafuta mahali pa kushuka'),
+              textAlign: TextAlign.center,
+              style: ZenjiType.meta(_textSoft),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _quickPlaceTile({
+    required ZenjiIconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      leading: ZIcon(icon, size: ZIcon.fieldSize, color: _textSoft, strokeWidth: ZIcon.fieldStroke),
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ZenjiType.text(size: 14, weight: FontWeight.w600, color: _text)),
+      subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: ZenjiType.meta(_textSoft)),
+      onTap: onTap,
+    );
+  }
+
   Widget _searchRow({
-    required Widget leading,
     required String hint,
     required TextEditingController ctrl,
     required FocusNode focus,
@@ -1272,8 +1525,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }) {
     return Row(
       children: [
-        SizedBox(width: 12, child: Center(child: leading)),
-        const SizedBox(width: 12),
         Expanded(
           child: TextField(
             controller: ctrl,
@@ -1281,15 +1532,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             onChanged: onChanged,
             maxLines: 1,
             textInputAction: TextInputAction.search,
-            style: TextStyle(fontSize: emphasize ? 16 : 14.5, fontWeight: emphasize ? FontWeight.w700 : FontWeight.w600),
+            style: emphasize ? ZenjiType.whereTo(_text) : ZenjiType.body(_text),
             decoration: InputDecoration(
               hintText: hint,
+              hintStyle: emphasize ? ZenjiType.whereTo(_textSoft) : ZenjiType.body(_textSoft),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
               filled: false,
               isDense: true,
-              contentPadding: const EdgeInsets.symmetric(vertical: 13),
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
             ),
           ),
         ),
@@ -1301,181 +1553,133 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // ------------------------------------------------------------------ bottom sheet
 
   Widget _buildRideSheet(AppProvider app, bool isDark, bool compact, Color accent) {
-    final muted = MapUi.textSecondary(isDark);
-    final route = _route;
+    final look = ZenjiTheme.of(context);
     final hPad = compact ? 14.0 : 18.0;
+    final paymentName = AppConstants.paymentMethods
+        .firstWhere(
+          (m) => m['id'] == _paymentMethod,
+          orElse: () => AppConstants.paymentMethods[0],
+        )['name']
+        .toString();
 
     return Container(
-      decoration: BoxDecoration(
-        color: MapUi.panelColor(isDark),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.10),
-            blurRadius: 28,
-            offset: const Offset(0, -8),
-          ),
-        ],
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(ZenjiMetrics.radiusSheet)),
+        border: Border(top: BorderSide(color: _line)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: 8),
-          Container(width: 38, height: 4, decoration: BoxDecoration(color: muted.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(2))),
-          Padding(
-            padding: EdgeInsets.fromLTRB(hPad, compact ? 10 : 14, hPad, 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    app.t('Choose a ride', 'Chagua usafiri'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: compact ? 16 : 18, fontWeight: FontWeight.w800),
-                  ),
-                ),
-                if (route != null)
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(color: accent.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(20)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ZIcon(ZenjiIcons.route, size: 14, color: accent),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              '${_eta != null ? '$_eta min' : route.durationLabel} · ${route.distanceLabel}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: accent),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(color: _line, borderRadius: BorderRadius.circular(2)),
           ),
           Flexible(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: hPad - 4),
-              child: Column(
+            child: ListView.separated(
+              padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 4),
+              shrinkWrap: true,
+              itemCount: AppConstants.rideTypes.length,
+              separatorBuilder: (_, __) => const Divider(height: 1, color: _line),
+              itemBuilder: (_, i) => _rideTile(app, AppConstants.rideTypes[i], compact),
+            ),
+          ),
+          if (app.pendingPromoCode != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 4),
+              child: Row(
                 children: [
-                  ...AppConstants.rideTypes.map((r) => _rideTile(app, r, isDark, compact, accent)),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _pickPaymentMethod,
-                          style: _smallOutlined(accent, muted),
-                          icon: const ZIcon(ZenjiIcons.walletOutlined, size: 17),
-                          label: Text(
-                            AppConstants.paymentMethods
-                                .firstWhere((m) => m['id'] == _paymentMethod, orElse: () => AppConstants.paymentMethods[0])['name']
-                                .toString(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _pickSavedDestination,
-                          style: _smallOutlined(accent, muted),
-                          icon: const ZIcon(ZenjiIcons.saved, size: 17),
-                          label: Text(app.t('Saved', 'Imehifadhiwa'), maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ),
-                      ),
-                    ],
+                  ZIcon(ZenjiIcons.offerApplied, size: 16, color: look.success, strokeWidth: ZIcon.fieldStroke),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Promo ${app.pendingPromoCode} (-${formatTzs(app.pendingDiscount, withCurrency: false)})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ZenjiType.text(size: 12, weight: FontWeight.w600, color: look.success),
+                    ),
                   ),
-                  if (app.pendingPromoCode != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Row(
-                        children: [
-                          const ZIcon(ZenjiIcons.offerApplied, size: 16, color: AppColors.brightGreen),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              'Promo ${app.pendingPromoCode} (-${formatTzs(app.pendingDiscount, withCurrency: false)})',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12, color: AppColors.brightGreen),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              app.clearPromo();
-                              setState(() {});
-                            },
-                            child: Text(app.t('Clear', 'Futa'), style: const TextStyle(fontSize: 12)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (app.activeRide != null && app.activeRide!.isActive)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Material(
-                        color: accent.withValues(alpha: 0.13),
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => RideDetailsScreen(existingRide: app.activeRide)),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                            child: Row(
-                              children: [
-                                ZIcon(ZenjiIcons.activeRide, color: accent, size: 20),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    app.t('Active ride · ${app.activeRide!.status}', 'Safari hai · ${app.activeRide!.status}'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontWeight: FontWeight.w700),
-                                  ),
-                                ),
-                                const ZIcon(ZenjiIcons.chevron),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                  TextButton(
+                    onPressed: () {
+                      app.clearPromo();
+                      setState(() {});
+                    },
+                    child: Text(app.t('Clear', 'Futa'), style: ZenjiType.text(size: 12, weight: FontWeight.w600, color: _textSoft)),
+                  ),
                 ],
               ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(hPad, 10, hPad, compact ? 12 : 16),
-            child: SizedBox(
-              width: double.infinity,
-              height: compact ? 48 : 52,
-              child: ElevatedButton(
-                onPressed: _searching ? null : _requestRide,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: accent,
-                  foregroundColor: ZenjiPalette.forBrightness(isDark).onAction,
-                  disabledBackgroundColor: accent.withValues(alpha: 0.45),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          if (app.activeRide != null && app.activeRide!.isActive)
+            Padding(
+              padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 6),
+              child: Material(
+                color: look.actionWash,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => RideDetailsScreen(existingRide: app.activeRide)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    child: Row(
+                      children: [
+                        ZIcon(ZenjiIcons.activeRide, color: look.action, size: 20, strokeWidth: ZIcon.fieldStroke),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            app.t('Active ride · ${app.activeRide!.status}', 'Safari hai · ${app.activeRide!.status}'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ZenjiType.text(size: 14, weight: FontWeight.w700, color: _text),
+                          ),
+                        ),
+                        const ZIcon(ZenjiIcons.chevron, size: 18, color: _textSoft, strokeWidth: ZIcon.fieldStroke),
+                      ],
+                    ),
+                  ),
                 ),
-                child: _searching
-                    ? SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(color: ZenjiPalette.forBrightness(isDark).onAction, strokeWidth: 2.5),
-                      )
-                    : Text(_bookLabel(app), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               ),
+            ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(hPad, 6, hPad, compact ? 12 : 16),
+            child: Row(
+              children: [
+                InkWell(
+                  onTap: _pickPaymentMethod,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          paymentName,
+                          style: ZenjiType.text(size: 14, weight: FontWeight.w600, color: _text),
+                        ),
+                        const SizedBox(width: 2),
+                        const ZIcon(
+                          ZenjiIcons.arrowDown,
+                          size: 16,
+                          color: _textSoft,
+                          strokeWidth: ZIcon.fieldStroke,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: LoadingButton(
+                    text: _bookLabel(app),
+                    isLoading: _searching,
+                    onPressed: _requestRide,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -1483,19 +1687,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  ButtonStyle _smallOutlined(Color accent, Color muted) => OutlinedButton.styleFrom(
-        foregroundColor: accent,
-        side: BorderSide(color: muted.withValues(alpha: 0.35)),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        minimumSize: const Size(0, 42),
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      );
-
-  Widget _rideTile(AppProvider app, Map<String, dynamic> r, bool isDark, bool compact, Color accent) {
+  Widget _rideTile(AppProvider app, Map<String, dynamic> r, bool compact) {
+    final look = ZenjiTheme.of(context);
     final id = (r['id'] ?? '').toString();
     final selected = _selectedRideType == id;
-    final muted = MapUi.textSecondary(isDark);
+    final recommended = id == 'boda';
     final fare = _fares[id];
     final hasQuoteContext = _toLat != null && context.read<AppProvider>().currentLat != 0;
     final seats = (r['seats'] as int?) ?? 1;
@@ -1506,102 +1702,81 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     } else if (!_fares.containsKey(id) && hasQuoteContext) {
       subtitle = app.t('Getting quote…', 'Inapata bei…');
     } else if (fare != null && _eta != null) {
-      subtitle = '$seatLabel · $_eta min';
+      subtitle = '$_eta min · $seatLabel';
     } else {
       subtitle = seatLabel;
     }
-    final line = ZenjiPalette.forBrightness(isDark).line;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Material(
-        color: selected ? accent.withValues(alpha: isDark ? 0.16 : 0.10) : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => _selectRide(id),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: compact ? 9 : 11),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: selected ? accent : line, width: selected ? 2 : 1),
-            ),
-            child: Row(
-              children: [
-                Builder(builder: (_) {
-                  final icon3d = r['icon3d'] as String?;
-                  final tileSize = compact ? 42.0 : 48.0;
-                  if (icon3d != null) {
-                    return Zenji3dIcon(
-                      asset: icon3d,
-                      size: tileSize,
-                      padding: 2,
-                      backgroundColor: selected
-                          ? accent.withValues(alpha: isDark ? 0.22 : 0.12)
-                          : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white),
-                      borderRadius: 14,
-                    );
-                  }
-                  return Container(
-                    width: compact ? 38 : 44,
-                    height: compact ? 38 : 44,
-                    decoration: BoxDecoration(
-                      color: selected ? accent : accent.withValues(alpha: 0.13),
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: ZIcon(r['icon'] as ZenjiIconData, size: compact ? 22 : 26, color: selected ? Colors.white : accent),
-                  );
-                }),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        (app.isSwahili ? r['nameSw'] : r['name']).toString(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-                      ),
-                      Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: muted)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                if (fare != null)
-                  Text(formatTzs(fare), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))
-                else if (_fares.isEmpty && hasQuoteContext)
-                  SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: accent)),
-              ],
-            ),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _selectRide(id),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          margin: EdgeInsets.symmetric(vertical: selected ? 4 : 0),
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: compact ? 10 : 12),
+          decoration: BoxDecoration(
+            color: selected ? look.actionWash : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+            border: selected ? Border.all(color: look.action, width: 1.5) : null,
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _chip3d(String asset, String label, VoidCallback onTap, bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: Material(
-        color: MapUi.panelColor(isDark),
-        elevation: 3,
-        shadowColor: Colors.black38,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Zenji3dIcon(asset: asset, size: 28, padding: 0, borderRadius: 8),
-                const SizedBox(width: 6),
-                Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              ],
-            ),
+          child: Row(
+            children: [
+              Builder(builder: (_) {
+                final icon3d = r['icon3d'] as String?;
+                const tileSize = 42.0;
+                if (icon3d != null) {
+                  return Zenji3dIcon(asset: icon3d, size: tileSize, padding: 2, backgroundColor: Colors.transparent, borderRadius: 12);
+                }
+                return ZIcon(
+                  r['icon'] as ZenjiIconData,
+                  size: 24,
+                  color: look.action,
+                  strokeWidth: ZIcon.fieldStroke,
+                );
+              }),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            (app.isSwahili ? r['nameSw'] : r['name']).toString(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ZenjiType.rideName(_text),
+                          ),
+                        ),
+                        if (recommended) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: look.action,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              app.t('RECOMMENDED', 'IMEPENDEKEZWA'),
+                              style: ZenjiType.text(size: 9, weight: FontWeight.w700, color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: ZenjiType.meta(_textSoft)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (fare != null)
+                Text(formatTzs(fare), style: ZenjiType.price(_text))
+              else if (_fares.isEmpty && hasQuoteContext)
+                SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: look.action)),
+            ],
           ),
         ),
       ),

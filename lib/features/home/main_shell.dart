@@ -66,9 +66,9 @@ class _MainShellState extends State<MainShell> {
                     border: Border.all(color: look.line.withValues(alpha: 0.9)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
-                        blurRadius: 28,
-                        offset: const Offset(0, 10),
+                        color: (isDark ? Colors.black : const Color(0xFF9CA3AF)).withValues(alpha: isDark ? 0.35 : 0.45),
+                        blurRadius: 24,
+                        offset: const Offset(0, 8),
                       ),
                     ],
                   ),
@@ -103,8 +103,8 @@ class _MainShellState extends State<MainShell> {
     ZenjiTheme look,
   ) {
     final selected = _currentIndex == index;
-    final fg = selected ? look.onAction : look.mist;
-    final bg = selected ? look.action : Colors.transparent;
+    final fg = selected ? look.ink : look.mist;
+    final bg = selected ? look.subtle : Colors.transparent;
 
     return Expanded(
       child: Material(

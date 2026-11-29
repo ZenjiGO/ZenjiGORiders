@@ -12,9 +12,9 @@ class ZenjiColors {
   /// case study; brand color stays ZenjiGO.
   static const Color paper = Color(0xFFFFFFFF); // straight white pages
   static const Color card = Color(0xFFFFFFFF);
-  static const Color ink = Color(0xFF073B4C); // deepNavy
-  static const Color mist = Color(0xFF5E7478);
-  static const Color line = Color(0xFFD5ECE8);
+  static const Color ink = Color(0xFF1A1A1A);
+  static const Color mist = Color(0xFF8A8A8E);
+  static const Color line = Color(0xFFE5E7EB);
   static const Color action = Color(0xFF008F91); // oceanTeal
   static const Color aqua = Color(0xFF31D0C6);
   static const Color lagoon = Color(0xFF39C6C0);
@@ -126,7 +126,7 @@ class ZenjiPalette {
     sand: ZenjiColors.sand,
     error: ZenjiColors.error,
     success: ZenjiColors.success,
-    subtle: Color(0xFFF0F3F4),
+    subtle: Color(0xFFF2F2F4),
     routeCasing: ZenjiColors.card,
   );
 
@@ -218,6 +218,7 @@ class ZenjiThemes {
       useMaterial3: true,
       brightness: brightness,
       scaffoldBackgroundColor: Colors.transparent,
+      shadowColor: const Color(0xFF9CA3AF),
       fontFamilyFallback: const ['Noto Sans', 'Noto Color Emoji', 'Segoe UI Emoji', 'Apple Color Emoji'],
       primaryColor: palette.action,
       colorScheme: scheme,
