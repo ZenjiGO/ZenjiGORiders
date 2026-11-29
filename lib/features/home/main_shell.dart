@@ -3,8 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/zenji_icons.dart';
 import '../../core/theme/zenji_theme.dart';
 import '../../providers/app_provider.dart';
-import 'home_screen.dart';
-import '../wallet/wallet_screen.dart';
+import 'home_hub_screen.dart';
 import '../chat/chat_list_screen.dart';
 import '../profile/profile_screen.dart';
 
@@ -19,75 +18,148 @@ class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
   final _pages = const [
-    HomeScreen(),
-    WalletScreen(),
+    HomeHubScreen(),
     ChatListScreen(),
     ProfileScreen(),
   ];
+
+  static const double _iconSize = 22;
+  static const double _labelSize = 11;
+  static const double _itemGap = 4;
+  static const double _dockInset = 6;
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final look = ZenjiTheme.of(context);
+    final clearance = ZenjiMetrics.floatingNavClearance(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _pages),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: look.card,
-          border: Border(top: BorderSide(color: look.line)),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _navItem(0, ZenjiIcons.home, ZenjiIcons.homeOutlined, app.t('Home', 'Nyumbani'), look),
-                _navItem(1, ZenjiIcons.wallet, ZenjiIcons.walletOutlined, app.t('Wallet', 'Pochi'), look),
-                _navItem(2, ZenjiIcons.chat, ZenjiIcons.chatOutlined, app.t('Chat', 'Mazungumzo'), look),
-                _navItem(3, ZenjiIcons.profile, ZenjiIcons.profileOutlined, app.t('Profile', 'Wasifu'), look),
-              ],
-            ),
+      extendBody: true,
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [
+          for (var i = 0; i < _pages.length; i++)
+            i == 0 ? _pages[i] : Padding(padding: EdgeInsets.only(bottom: clearance), child: _pages[i]),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, ZenjiMetrics.navPillBottomGap),
+          // Fixed height so the dock sits on the bottom — not vertically centered.
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final pillWidth = constraints.maxWidth.clamp(0.0, ZenjiMetrics.navPillMaxWidth);
+              return SizedBox(
+                height: ZenjiMetrics.navPillHeight,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SizedBox(
+                    width: pillWidth,
+                    height: ZenjiMetrics.navPillHeight,
+                    child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: look.card,
+                    borderRadius: BorderRadius.circular(ZenjiMetrics.navPillRadius),
+                    border: Border.all(color: look.line.withValues(alpha: 0.9)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
+                        blurRadius: 28,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(_dockInset),
+                        child: Row(
+                          children: [
+                            _navItem(0, ZenjiIcons.home, ZenjiIcons.homeOutlined, app.t('Home', 'Nyumbani'), look),
+                            const SizedBox(width: _itemGap),
+                            _navItem(1, ZenjiIcons.chat, ZenjiIcons.chatOutlined, app.t('Chat', 'Mazungumzo'), look),
+                            const SizedBox(width: _itemGap),
+                            _navItem(2, ZenjiIcons.profile, ZenjiIcons.profileOutlined, app.t('Account', 'Akaunti'), look),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _navItem(int index, ZenjiIconData active, ZenjiIconData inactive, String label, ZenjiTheme look) {
+  Widget _navItem(
+    int index,
+    ZenjiIconData active,
+    ZenjiIconData inactive,
+    String label,
+    ZenjiTheme look,
+  ) {
     final selected = _currentIndex == index;
-    final color = selected ? look.action : look.mist;
+    final fg = selected ? look.onAction : look.mist;
+    final bg = selected ? look.action : Colors.transparent;
 
-    return GestureDetector(
-      onTap: () {
-        setState(() => _currentIndex = index);
-        // Always load fresh data when a tab opens (IndexedStack builds tabs only once).
-        final p = context.read<AppProvider>();
-        if (index == 2) p.refreshConversations();
-        if (index == 1) p.refreshWallet();
-        if (index == 3) p.refreshAccountCollections();
-      },
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? look.actionWash : Colors.transparent,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Builder(builder: (ctx) {
-              final unread = index == 2 ? ctx.watch<AppProvider>().totalUnreadChats : 0;
-              final icon = ZIcon(selected ? active : inactive, color: color, size: 24);
-              if (unread <= 0) return icon;
-              return Badge(label: Text(unread > 9 ? '9+' : '$unread'), child: icon);
-            }),
-            const SizedBox(height: 4),
-            Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: selected ? FontWeight.w600 : FontWeight.w400)),
-          ],
+    return Expanded(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            setState(() => _currentIndex = index);
+            final p = context.read<AppProvider>();
+            if (index == 1) p.refreshConversations();
+            if (index == 2) {
+              p.refreshWallet();
+              p.refreshAccountCollections();
+            }
+          },
+          borderRadius: BorderRadius.circular(ZenjiMetrics.navPillRadius - _dockInset),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(ZenjiMetrics.navPillRadius - _dockInset),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Builder(builder: (ctx) {
+                  final unread = index == 1 ? ctx.watch<AppProvider>().totalUnreadChats : 0;
+                  final icon = ZIcon(
+                    selected ? active : inactive,
+                    color: fg,
+                    size: _iconSize,
+                    strokeWidth: selected ? 2.2 : 1.8,
+                  );
+                  if (unread <= 0) return SizedBox(height: _iconSize, width: _iconSize, child: icon);
+                  return Badge(
+                    label: Text(unread > 9 ? '9+' : '$unread'),
+                    child: SizedBox(height: _iconSize, width: _iconSize, child: icon),
+                  );
+                }),
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: ZenjiType.text(
+                    size: _labelSize,
+                    weight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: fg,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

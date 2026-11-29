@@ -38,7 +38,10 @@ class ZenjiGOApp extends StatelessWidget {
             themeMode: app.themeMode,
             locale: app.locale,
             builder: (context, child) => _MinWidthGuard(
-              child: BeachAtmosphere(child: child ?? const SizedBox.shrink()),
+              child: BeachAtmosphere(
+                showImage: false,
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
             home: const SplashScreen(),
             routes: {

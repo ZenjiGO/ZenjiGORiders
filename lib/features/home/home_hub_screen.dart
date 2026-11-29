@@ -1,0 +1,477 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/api/rider_api.dart';
+import '../../core/theme/zenji_3d_icons.dart';
+import '../../core/theme/zenji_icons.dart';
+import '../../core/theme/zenji_theme.dart';
+import '../../core/utils/money.dart';
+import '../../models/ride_model.dart';
+import '../../models/user_model.dart';
+import '../../providers/app_provider.dart';
+import '../extras/parcel_screen.dart';
+import '../extras/promotions_screen.dart';
+import '../extras/tour_packages_screen.dart';
+import '../profile/saved_locations_screen.dart';
+import '../ride/ride_details_screen.dart';
+import '../wallet/wallet_screen.dart';
+import 'home_screen.dart';
+
+/// The rider's front door. No map: services, balance, and where they are going.
+/// The map opens only when they start a ride.
+class HomeHubScreen extends StatefulWidget {
+  const HomeHubScreen({super.key});
+
+  @override
+  State<HomeHubScreen> createState() => _HomeHubScreenState();
+}
+
+class _HomeHubScreenState extends State<HomeHubScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final app = context.read<AppProvider>();
+      app.refreshWallet();
+      app.refreshRideHistory();
+      app.refreshAccountCollections();
+      app.refreshActiveRide();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppProvider>();
+    final look = ZenjiTheme.of(context);
+    final name = _firstName(app.user?.fullName ?? '');
+    final home = _labeled(app.user?.savedLocations ?? const [], 'home');
+    final work = _labeled(app.user?.savedLocations ?? const [], 'work');
+    final last = _lastTrip(app.rideHistory);
+    final bottom = ZenjiMetrics.floatingNavClearance(context);
+
+    return Scaffold(
+      backgroundColor: look.card,
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(16, 12, 16, bottom + 16),
+          children: [
+            _header(app, look, name),
+            const SizedBox(height: 20),
+            _balanceCard(app, look),
+            const SizedBox(height: 20),
+            _services(app, look),
+            const SizedBox(height: 20),
+            _whereTo(app, look),
+            const SizedBox(height: 8),
+            _placeRow(
+              look,
+              icon: ZenjiIcons.home,
+              title: app.t('Home', 'Nyumbani'),
+              subtitle: home?.address.isNotEmpty == true
+                  ? home!.address
+                  : app.t('Add home address', 'Ongeza anwani ya nyumbani'),
+              filled: home != null,
+              onTap: () => home == null ? _addPlace() : _openSaved(home),
+              onAdd: home == null ? _addPlace : null,
+            ),
+            Divider(height: 1, thickness: 1, color: look.line, indent: 52),
+            _placeRow(
+              look,
+              icon: ZenjiIcons.work,
+              title: app.t('Work', 'Kazi'),
+              subtitle: work?.address.isNotEmpty == true
+                  ? work!.address
+                  : app.t('Add work address', 'Ongeza anwani ya kazi'),
+              filled: work != null,
+              onTap: () => work == null ? _addPlace() : _openSaved(work),
+              onAdd: work == null ? _addPlace : null,
+            ),
+            if (last != null) ...[
+              Divider(height: 1, thickness: 1, color: look.line, indent: 52),
+              _placeRow(
+                look,
+                icon: ZenjiIcons.history,
+                title: last.toAddress,
+                subtitle: app.t('Last trip', 'Safari ya mwisho'),
+                filled: true,
+                onTap: () => _openRide(
+                  address: last.toAddress,
+                  lat: last.toLat,
+                  lng: last.toLng,
+                ),
+              ),
+            ],
+            if (app.activeRide != null && app.activeRide!.isActive) ...[
+              const SizedBox(height: 12),
+              _activeRide(app, look),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _header(AppProvider app, ZenjiTheme look, String name) {
+    final hello = name.isEmpty
+        ? app.t('Hello', 'Habari')
+        : app.t('Hello, $name', 'Habari, $name');
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(hello, style: ZenjiType.text(size: 28, weight: FontWeight.w700, color: look.ink)),
+              const SizedBox(height: 2),
+              Text(
+                app.t('Let’s get moving', 'Twende pamoja'),
+                style: ZenjiType.text(size: 15, weight: FontWeight.w600, color: look.action),
+              ),
+            ],
+          ),
+        ),
+        Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: _openNotifications,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: ZIcon(ZenjiIcons.notifications, color: look.ink, size: 24),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _balanceCard(AppProvider app, ZenjiTheme look) {
+    final trips = app.rideHistory.length;
+    return Material(
+      color: look.subtle,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen())),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Image.asset(Zenji3dIcons.wallet, width: 48, height: 48, fit: BoxFit.contain, filterQuality: FilterQuality.high),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(formatTzs(app.walletBalance), style: ZenjiType.text(size: 18, weight: FontWeight.w800, color: look.ink)),
+                    const SizedBox(height: 2),
+                    Text(app.t('View my balance', 'Angalia salio'), style: look.meta),
+                  ],
+                ),
+              ),
+              Container(width: 1, height: 36, color: look.line),
+              const SizedBox(width: 16),
+              SizedBox(
+                width: 64,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('$trips', style: ZenjiType.text(size: 18, weight: FontWeight.w800, color: look.action)),
+                    const SizedBox(height: 2),
+                    Text(app.t('trips', 'safari'), style: look.meta),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _services(AppProvider app, ZenjiTheme look) {
+    final tiles = [
+      _Service(
+        asset: Zenji3dIcons.parcel,
+        title: app.t('Delivery', 'Usafirishaji'),
+        subtitle: app.t('Send or receive', 'Tuma au pokea'),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ParcelScreen())),
+      ),
+      _Service(
+        asset: Zenji3dIcons.taxi,
+        title: app.t('Rides', 'Safari'),
+        subtitle: app.t('Let’s get moving', 'Twende sasa'),
+        onTap: () => _openRide(),
+      ),
+      _Service(
+        asset: Zenji3dIcons.tours,
+        title: app.t('Tours', 'Ziara'),
+        subtitle: app.t('Island trips', 'Ziara za kisiwa'),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TourPackagesScreen())),
+      ),
+      _Service(
+        asset: Zenji3dIcons.offers,
+        title: app.t('Offers', 'Ofa'),
+        subtitle: app.t('Deals for you', 'Ofa zako'),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PromotionsScreen())),
+      ),
+    ];
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.08,
+      children: [for (final tile in tiles) _serviceCard(look, tile)],
+    );
+  }
+
+  Widget _serviceCard(ZenjiTheme look, _Service tile) {
+    return Material(
+      color: look.subtle,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: tile.onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
+          child: Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: Image.asset(
+                    tile.asset,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                tile.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: ZenjiType.text(size: 16, weight: FontWeight.w700, color: look.ink),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                tile.subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: look.meta,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _whereTo(AppProvider app, ZenjiTheme look) {
+    return Material(
+      color: look.subtle,
+      borderRadius: BorderRadius.circular(28),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        onTap: () => _openRide(focusDestination: true),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              ZIcon(ZenjiIcons.search, color: look.mist, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  app.t('Where are you going?', 'Unakwenda wapi?'),
+                  style: ZenjiType.text(size: 16, weight: FontWeight.w500, color: look.mist),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _placeRow(
+    ZenjiTheme look, {
+    required ZenjiIconData icon,
+    required String title,
+    required String subtitle,
+    required bool filled,
+    required VoidCallback onTap,
+    VoidCallback? onAdd,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: Center(child: ZIcon(icon, color: look.ink, size: 22)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ZenjiType.text(size: 15, weight: FontWeight.w700, color: look.ink)),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZenjiType.text(size: 13, weight: FontWeight.w600, color: filled ? look.mist : look.action),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: Center(
+                child: onAdd != null
+                    ? ZIcon(ZenjiIcons.add, color: look.ink, size: 22)
+                    : ZIcon(ZenjiIcons.chevron, color: look.mist, size: 20),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _activeRide(AppProvider app, ZenjiTheme look) {
+    final ride = app.activeRide!;
+    return Material(
+      color: look.ink,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RideDetailsScreen(existingRide: ride))),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  app.t('Ride in progress', 'Safari inaendelea'),
+                  style: ZenjiType.text(size: 15, weight: FontWeight.w700, color: look.card),
+                ),
+              ),
+              ZIcon(ZenjiIcons.chevron, color: look.card, size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openRide({String? address, double? lat, double? lng, bool focusDestination = false}) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HomeScreen(
+          destinationAddress: address,
+          destinationLat: lat,
+          destinationLng: lng,
+          focusDestination: focusDestination,
+        ),
+      ),
+    );
+  }
+
+  void _openSaved(SavedLocationModel place) {
+    final lat = place.lat;
+    final lng = place.lng;
+    if (lat == null || lng == null || place.address.isEmpty) {
+      _addPlace();
+      return;
+    }
+    _openRide(address: place.address, lat: lat, lng: lng);
+  }
+
+  void _addPlace() {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const SavedLocationsScreen()));
+  }
+
+  Future<void> _openNotifications() async {
+    final app = context.read<AppProvider>();
+    List<dynamic> items = const [];
+    try {
+      items = await RiderApi.notifications();
+    } catch (_) {
+      items = const [];
+    }
+    if (!mounted) return;
+    final look = ZenjiTheme.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: look.card,
+      showDragHandle: true,
+      builder: (ctx) {
+        if (items.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+            child: Text(app.t('No new updates', 'Hakuna taarifa mpya'), style: ZenjiType.text(size: 16, weight: FontWeight.w600, color: look.ink)),
+          );
+        }
+        return ListView.separated(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 24),
+          itemCount: items.length,
+          separatorBuilder: (_, __) => Divider(height: 1, color: look.line),
+          itemBuilder: (_, index) {
+            final item = items[index];
+            final title = item is Map
+                ? (item['title'] ?? item['message'] ?? item['body'] ?? item['text'] ?? '').toString()
+                : item.toString();
+            return ListTile(
+              title: Text(title.isEmpty ? app.t('Update', 'Taarifa') : title, style: ZenjiType.text(size: 15, weight: FontWeight.w600, color: look.ink)),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _Service {
+  const _Service({required this.asset, required this.title, required this.subtitle, required this.onTap});
+  final String asset;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+}
+
+String _firstName(String fullName) {
+  final parts = fullName.trim().split(RegExp(r'\s+'));
+  if (parts.isEmpty || parts.first.isEmpty) return '';
+  return parts.first;
+}
+
+SavedLocationModel? _labeled(List<SavedLocationModel> places, String label) {
+  for (final place in places) {
+    if (place.label.trim().toLowerCase() == label) return place;
+  }
+  return null;
+}
+
+RideModel? _lastTrip(List<RideModel> history) {
+  for (final ride in history) {
+    if (ride.toAddress.trim().isEmpty || ride.toLat == 0 || ride.toLng == 0) continue;
+    return ride;
+  }
+  return null;
+}

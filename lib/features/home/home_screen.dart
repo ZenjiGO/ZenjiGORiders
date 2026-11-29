@@ -29,7 +29,21 @@ import '../extras/promotions_screen.dart';
 import '../payments/payment_methods_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    this.destinationAddress,
+    this.destinationLat,
+    this.destinationLng,
+    this.focusDestination = false,
+  });
+
+  /// Opens the map already aimed at a place chosen on the home hub.
+  final String? destinationAddress;
+  final double? destinationLat;
+  final double? destinationLng;
+
+  /// Puts the cursor in Where to? when the rider tapped the search field.
+  final bool focusDestination;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -128,6 +142,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (!mounted) return;
       final app = context.read<AppProvider>();
       if (app.currentAddress.isNotEmpty) _fromCtrl.text = app.currentAddress;
+      final dest = widget.destinationAddress;
+      final destLat = widget.destinationLat;
+      final destLng = widget.destinationLng;
+      if (dest != null && dest.isNotEmpty && destLat != null && destLng != null) {
+        _toCtrl.text = dest;
+        _toLat = destLat;
+        _toLng = destLng;
+      }
+      if (widget.focusDestination) _toFocus.requestFocus();
       final def = app.defaultPaymentMethod;
       if (def != null) {
         setState(() => _paymentMethod = def.type == 'card' ? 'bank' : def.type);
@@ -962,6 +985,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            if (Navigator.canPop(context)) ...[
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: MapCircleButton(
+                                  icon: ZenjiIcons.arrowBack,
+                                  isDark: isDark,
+                                  tooltip: app.t('Back', 'Rudi'),
+                                  onTap: () => Navigator.pop(context),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                            ],
                             _buildSearchCard(app, isDark, compact, box.maxHeight),
                             if (!searchActive) ...[
                               SizedBox(height: compact ? 8 : 12),
@@ -995,7 +1030,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               // ---------------------------------------------------------- map buttons
               Positioned(
                 right: sideGap + 2,
-                bottom: _sheetH + 12,
+                bottom: (_sheetH > 0 ? _sheetH : ZenjiMetrics.floatingNavClearance(context)) + 12,
                 child: AnimatedOpacity(
                   duration: const Duration(milliseconds: 180),
                   opacity: searchActive ? 0 : 1,
@@ -1029,7 +1064,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               if (route != null && !route.followsRoads && !searchActive)
                 Positioned(
                   left: sideGap + 2,
-                  bottom: _sheetH + 14,
+                  bottom: (_sheetH > 0 ? _sheetH : ZenjiMetrics.floatingNavClearance(context)) + 14,
                   child: RouteInfoChip(
                     duration: route.durationLabel,
                     distance: route.distanceLabel,
@@ -1043,25 +1078,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 alignment: Alignment.bottomCenter,
                 child: IgnorePointer(
                   ignoring: searchActive,
-                  child: AnimatedSlide(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    offset: searchActive ? const Offset(0, 1) : Offset.zero,
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 160),
-                      opacity: searchActive ? 0 : 1,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: panelWidth,
-                          maxHeight: box.maxHeight * (compact ? 0.55 : 0.48),
-                        ),
-                        child: SizeReporter(
-                          onHeight: (h) {
-                            final sheetJustLanded = _sheetH < 40 && h > 40;
-                            if ((h - _sheetH).abs() > 1 && mounted) setState(() => _sheetH = h);
-                            if (sheetJustLanded) _autoZoomToRider();
-                          },
-                          child: _buildRideSheet(app, isDark, compact, accent),
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: ZenjiMetrics.floatingNavClearance(context)),
+                    child: AnimatedSlide(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      offset: searchActive ? const Offset(0, 1) : Offset.zero,
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 160),
+                        opacity: searchActive ? 0 : 1,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: panelWidth,
+                            maxHeight: box.maxHeight * (compact ? 0.55 : 0.48),
+                          ),
+                          child: SizeReporter(
+                            onHeight: (h) {
+                              final total = h + ZenjiMetrics.floatingNavClearance(context);
+                              final sheetJustLanded = _sheetH < 40 && total > 40;
+                              if ((total - _sheetH).abs() > 1 && mounted) setState(() => _sheetH = total);
+                              if (sheetJustLanded) _autoZoomToRider();
+                            },
+                            child: _buildRideSheet(app, isDark, compact, accent),
+                          ),
                         ),
                       ),
                     ),

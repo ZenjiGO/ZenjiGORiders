@@ -10,7 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 class ZenjiColors {
   /// Coastal green-blue palette (ocean teal, aqua, lagoon). Structure from the
   /// case study; brand color stays ZenjiGO.
-  static const Color paper = Color(0xFFE7FAF6); // seaFoam
+  static const Color paper = Color(0xFFFFFFFF); // straight white pages
   static const Color card = Color(0xFFFFFFFF);
   static const Color ink = Color(0xFF073B4C); // deepNavy
   static const Color mist = Color(0xFF5E7478);
@@ -42,6 +42,18 @@ class ZenjiMetrics {
   static const double radiusButton = 16;
   static const double radiusRow = 16;
   static const double radiusInput = 18;
+
+  /// Floating pill bottom nav (Bolt-style dock).
+  static const double navPillHeight = 64;
+  static const double navPillRadius = 32;
+  static const double navPillHPad = 48;
+  static const double navPillMaxWidth = 300;
+  static const double navPillBottomGap = 10;
+
+  /// Space to keep content above the floating dock (safe area + pill + gap).
+  static double floatingNavClearance(BuildContext context) {
+    return MediaQuery.paddingOf(context).bottom + navPillHeight + navPillBottomGap;
+  }
 }
 
 /// Poppins scale from the UI plan. Call these instead of picking a font in a screen.
@@ -114,7 +126,7 @@ class ZenjiPalette {
     sand: ZenjiColors.sand,
     error: ZenjiColors.error,
     success: ZenjiColors.success,
-    subtle: Color(0xFFDFF5F1),
+    subtle: Color(0xFFF0F3F4),
     routeCasing: ZenjiColors.card,
   );
 
