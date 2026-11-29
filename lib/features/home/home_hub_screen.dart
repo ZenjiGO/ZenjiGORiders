@@ -62,7 +62,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
             _balanceCard(app, look),
             const SizedBox(height: 20),
             _services(app, look),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             _whereTo(app, look),
             const SizedBox(height: 8),
             _placeRow(
@@ -118,21 +118,29 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
         ? app.t('Hello', 'Habari')
         : app.t('Hello, $name', 'Habari, $name');
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(hello, style: ZenjiType.text(size: 28, weight: FontWeight.w700, color: look.ink)),
+              Text(
+                hello,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ZenjiType.text(size: 26, weight: FontWeight.w700, height: 1.15, color: look.ink),
+              ),
               const SizedBox(height: 2),
               Text(
                 app.t('Let’s get moving', 'Twende pamoja'),
-                style: ZenjiType.text(size: 15, weight: FontWeight.w600, color: look.action),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ZenjiType.text(size: 15, weight: FontWeight.w600, height: 1.2, color: look.action),
               ),
             ],
           ),
         ),
+        const SizedBox(width: 12),
         Material(
           color: Colors.transparent,
           shape: const CircleBorder(),
@@ -140,9 +148,9 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
             customBorder: const CircleBorder(),
             onTap: _openNotifications,
             child: SizedBox(
-              width: 44,
-              height: 44,
-              child: ZIcon(ZenjiIcons.notifications, color: look.ink, size: 24),
+              width: 40,
+              height: 40,
+              child: ZIcon(ZenjiIcons.notifications, color: look.action, size: 26),
             ),
           ),
         ),
@@ -221,14 +229,23 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PromotionsScreen())),
       ),
     ];
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.08,
-      children: [for (final tile in tiles) _serviceCard(look, tile)],
+    Widget row(_Service left, _Service right) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _serviceCard(look, left)),
+          const SizedBox(width: 12),
+          Expanded(child: _serviceCard(look, right)),
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        row(tiles[0], tiles[1]),
+        const SizedBox(height: 12),
+        row(tiles[2], tiles[3]),
+      ],
     );
   }
 
@@ -240,19 +257,16 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
         borderRadius: BorderRadius.circular(20),
         onTap: tile.onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
           child: Column(
             children: [
-              Expanded(
-                child: Center(
-                  child: Image.asset(
-                    tile.asset,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
-                  ),
-                ),
+              Image.asset(
+                tile.asset,
+                height: 72,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
                 tile.title,
                 maxLines: 1,
