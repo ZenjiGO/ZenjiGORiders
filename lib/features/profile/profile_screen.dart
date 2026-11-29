@@ -9,6 +9,7 @@ import '../payments/payment_methods_screen.dart';
 import 'edit_profile_screen.dart';
 import 'ride_history_screen.dart';
 import 'saved_locations_screen.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -78,21 +79,21 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 children: [
                   _section(app.t('Account', 'Akaunti'), [
-                    _tile(Icons.person_outline, app.t('Edit Profile', 'Hariri Wasifu'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen())), isDark),
-                    _tile(Icons.history, app.t('Ride History', 'Historia ya Safari'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RideHistoryScreen())), isDark),
-                    _tile(Icons.location_on_outlined, app.t('Saved Locations', 'Mahali Uliyohifadhi'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SavedLocationsScreen())), isDark),
-                    _tile(Icons.payment, app.t('Payment Methods', 'Njia za Malipo'), () {
+                    _tile(ZenjiZenjiIcons.personOutlined, app.t('Edit Profile', 'Hariri Wasifu'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen())), isDark),
+                    _tile(ZenjiIcons.history, app.t('Ride History', 'Historia ya Safari'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RideHistoryScreen())), isDark),
+                    _tile(ZenjiIcons.locationOutlined, app.t('Saved Locations', 'Mahali Uliyohifadhi'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SavedLocationsScreen())), isDark),
+                    _tile(ZenjiIcons.payment, app.t('Payment Methods', 'Njia za Malipo'), () {
                       Navigator.push(context, MaterialPageRoute(builder: (_) => const PaymentMethodsScreen()));
                     }, isDark),
                   ], isDark),
                   _section(app.t('Support', 'Msaada'), [
-                    _tile(Icons.support_agent, app.t('Contact Support', 'Wasiliana na Msaada'), () => _showSupport(context, app, isDark), isDark),
-                    _tile(Icons.description_outlined, app.t('Terms & Privacy', 'Sheria & Faragha'), () async {
+                    _tile(ZenjiIcons.support, app.t('Contact Support', 'Wasiliana na Msaada'), () => _showSupport(context, app, isDark), isDark),
+                    _tile(ZenjiIcons.description, app.t('Terms & Privacy', 'Sheria & Faragha'), () async {
                       await launchUrl(Uri.parse(AppConstants.termsUrl), mode: LaunchMode.externalApplication);
                     }, isDark),
                   ], isDark),
                   _section(app.t('Settings', 'Mipangilio'), [
-                    _tile(Icons.language, app.t('Language', 'Lugha'), () {
+                    _tile(ZenjiIcons.language, app.t('Language', 'Lugha'), () {
                       showModalBottomSheet(
                         context: context,
                         backgroundColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
@@ -102,7 +103,7 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             ListTile(
                               title: const Text('English'),
-                              trailing: !app.isSwahili ? const Icon(Icons.check) : null,
+                              trailing: !app.isSwahili ? const ZIcon(ZenjiIcons.checkPlain) : null,
                               onTap: () {
                                 app.setLocale(const Locale('en'));
                                 Navigator.pop(context);
@@ -110,7 +111,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
                             ListTile(
                               title: const Text('Kiswahili'),
-                              trailing: app.isSwahili ? const Icon(Icons.check) : null,
+                              trailing: app.isSwahili ? const ZIcon(ZenjiIcons.checkPlain) : null,
                               onTap: () {
                                 app.setLocale(const Locale('sw'));
                                 Navigator.pop(context);
@@ -122,14 +123,14 @@ class ProfileScreen extends StatelessWidget {
                       );
                     }, isDark),
                     SwitchListTile(
-                      secondary: Icon(Icons.notifications_outlined, color: isDark ? AppColors.aquaGreen : AppColors.oceanTeal),
+                      secondary: ZIcon(ZenjiIcons.notifications, color: isDark ? AppColors.aquaGreen : AppColors.oceanTeal),
                       title: Text(app.t('Notifications', 'Arifa')),
                       value: app.notificationsEnabled,
                       onChanged: (v) => app.setNotifications(v),
                       activeColor: isDark ? AppColors.aquaGreen : AppColors.oceanTeal,
                     ),
                     SwitchListTile(
-                      secondary: Icon(isDark ? Icons.dark_mode : Icons.light_mode, color: isDark ? AppColors.aquaGreen : AppColors.oceanTeal),
+                      secondary: ZIcon(isDark ? ZenjiIcons.darkMode : ZenjiIcons.lightMode, color: isDark ? AppColors.aquaGreen : AppColors.oceanTeal),
                       title: Text(app.t('Dark Mode', 'Hali ya Giza')),
                       value: isDark,
                       onChanged: (v) => app.setThemeMode(v ? ThemeMode.dark : ThemeMode.light),
@@ -138,7 +139,7 @@ class ProfileScreen extends StatelessWidget {
                   ], isDark),
                   const SizedBox(height: 12),
                   ListTile(
-                    leading: const Icon(Icons.logout, color: AppColors.error),
+                    leading: const ZIcon(ZenjiIcons.logout, color: AppColors.error),
                     title: Text(app.t('Logout', 'Toka'), style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
                     onTap: () async {
                       final confirm = await showDialog<bool>(
@@ -193,11 +194,11 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _tile(IconData icon, String title, VoidCallback onTap, bool isDark) {
+  Widget _tile(ZenjiIconData icon, String title, VoidCallback onTap, bool isDark) {
     return ListTile(
-      leading: Icon(icon, color: isDark ? AppColors.aquaGreen : AppColors.oceanTeal),
+      leading: ZIcon(icon, color: isDark ? AppColors.aquaGreen : AppColors.oceanTeal),
       title: Text(title),
-      trailing: const Icon(Icons.chevron_right, size: 20),
+      trailing: const ZIcon(ZenjiIcons.chevron, size: 20),
       onTap: onTap,
     );
   }
@@ -215,22 +216,22 @@ class ProfileScreen extends StatelessWidget {
             Text(app.t('Contact ZenjiGO', 'Wasiliana na ZenjiGO'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 20),
             ListTile(
-              leading: const Icon(Icons.phone, color: AppColors.brightGreen),
+              leading: const ZIcon(ZenjiIcons.phone, color: AppColors.brightGreen),
               title: Text(AppConstants.orgPhone),
               onTap: () => launchUrl(Uri.parse('tel:${AppConstants.orgPhone.replaceAll(' ', '')}')),
             ),
             ListTile(
-              leading: const Icon(Icons.email, color: AppColors.skyBlue),
+              leading: const ZIcon(ZenjiIcons.email, color: AppColors.skyBlue),
               title: Text(AppConstants.orgEmail),
               onTap: () => launchUrl(Uri.parse('mailto:${AppConstants.orgEmail}')),
             ),
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: Colors.purple),
+              leading: const ZIcon(ZenjiIcons.camera, color: Colors.purple),
               title: Text('@${AppConstants.orgInstagram}'),
               onTap: () => launchUrl(Uri.parse('https://instagram.com/${AppConstants.orgInstagram}')),
             ),
             ListTile(
-              leading: Icon(Icons.chat, color: isDark ? AppColors.aquaGreen : AppColors.oceanTeal),
+              leading: ZIcon(ZenjiIcons.chat, color: isDark ? AppColors.aquaGreen : AppColors.oceanTeal),
               title: Text(app.t('In-App Chat', 'Mazungumzo Ndani ya Programu')),
               onTap: () => Navigator.pop(context),
             ),

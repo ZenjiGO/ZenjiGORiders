@@ -10,6 +10,7 @@ import '../../core/api/rider_api.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/user_model.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -66,7 +67,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             if (_localPhoto != null)
               Image.file(_localPhoto!, fit: BoxFit.cover)
             else
-              Image.network(_photoUrl!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(height: 200, child: Icon(Icons.person, size: 80))),
+              Image.network(_photoUrl!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(height: 200, child: ZIcon(ZenjiIcons.person, size: 80))),
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
           ],
         ),
@@ -215,7 +216,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ? FileImage(_localPhoto!)
                         : (_photoUrl != null && _photoUrl!.isNotEmpty ? NetworkImage(_photoUrl!) as ImageProvider : null),
                     child: (_localPhoto == null && (_photoUrl == null || _photoUrl!.isEmpty))
-                        ? Icon(Icons.person, size: 52, color: accent)
+                        ? ZIcon(ZenjiIcons.person, size: 52, color: accent)
                         : null,
                   ),
                 ),
@@ -238,7 +239,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: CircleAvatar(
                       radius: 18,
                       backgroundColor: accent,
-                      child: const Icon(Icons.edit, size: 16, color: Colors.white),
+                      child: const ZIcon(ZenjiIcons.edit, size: 16, color: Colors.white),
                     ),
                   ),
                 ),
@@ -272,8 +273,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             decoration: InputDecoration(
               labelText: 'Email',
               border: const OutlineInputBorder(),
-              suffixIcon: Icon(
-                _emailVerified ? Icons.verified : Icons.mark_email_unread_outlined,
+              suffixIcon: ZIcon(
+                _emailVerified ? ZenjiIcons.verified : ZenjiZenjiIcons.emailUnread,
                 color: _emailVerified ? Colors.green : Colors.orange,
               ),
             ),

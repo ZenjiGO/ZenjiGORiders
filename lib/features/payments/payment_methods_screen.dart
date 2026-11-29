@@ -7,6 +7,7 @@ import '../../models/user_model.dart';
 import '../../providers/app_provider.dart';
 import 'add_payment_method_screen.dart';
 import '../wallet/wallet_setup_screen.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class PaymentMethodsScreen extends StatefulWidget {
   final VoidCallback? onSkip;
@@ -93,7 +94,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(app.t('Payment methods', 'Njia za malipo')),
-        actions: [IconButton(onPressed: _busy ? null : _add, icon: const Icon(Icons.add_card_rounded))],
+        actions: [IconButton(onPressed: _busy ? null : _add, icon: const ZIcon(ZenjiZenjiIcons.addCard))],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -102,7 +103,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(color: accent.withOpacity(.10), borderRadius: BorderRadius.circular(20)),
             child: Row(children: [
-              Icon(Icons.verified_user_rounded, color: accent),
+              ZIcon(ZenjiZenjiIcons.verifiedUser, color: accent),
               const SizedBox(width: 12),
               Expanded(child: Text(app.t('Add and manage the payment methods you trust. Your default method is highlighted and can be changed anytime.', 'Ongeza na simamia njia zako za malipo. Njia ya msingi imeonyeshwa na unaweza kuibadilisha wakati wowote.'), style: const TextStyle(fontSize: 13, height: 1.35))),
             ]),
@@ -114,12 +115,12 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
             ...methods.map((method) => _methodTile(method, accent)),
           ],
           const SizedBox(height: 12),
-          LoadingButton(text: app.t('Add payment method', 'Ongeza njia ya malipo'), icon: Icons.add_rounded, isLoading: _busy, onPressed: _add),
+          LoadingButton(text: app.t('Add payment method', 'Ongeza njia ya malipo'), icon: ZenjiZenjiIcons.add, isLoading: _busy, onPressed: _add),
           const SizedBox(height: 12),
           if (widget.onSkip == null)
             OutlinedButton.icon(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletSetupScreen())),
-              icon: const Icon(Icons.account_balance_wallet_rounded),
+              icon: const ZIcon(ZenjiIcons.wallet),
               label: Text(app.t('Top up ZenjiGO Wallet', 'Ongeza salio la ZenjiGO Wallet')),
             ),
           if (widget.onSkip != null || widget.onComplete != null) ...[
@@ -144,7 +145,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     padding: const EdgeInsets.all(30),
     decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(20)),
     child: Column(children: [
-      Icon(Icons.payments_outlined, size: 56, color: accent),
+      ZIcon(ZenjiZenjiIcons.paymentsOutlined, size: 56, color: accent),
       const SizedBox(height: 12),
       Text(app.t('No saved payment methods', 'Hakuna njia za malipo zilizohifadhiwa'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
       const SizedBox(height: 6),
@@ -168,7 +169,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
         child: Row(children: [
-          Container(width: 48, height: 48, decoration: BoxDecoration(color: accent.withOpacity(.12), borderRadius: BorderRadius.circular(14)), child: Icon(isCard ? Icons.credit_card_rounded : Icons.phone_android_rounded, color: accent)),
+          Container(width: 48, height: 48, decoration: BoxDecoration(color: accent.withOpacity(.12), borderRadius: BorderRadius.circular(14)), child: ZIcon(isCard ? ZenjiIcons.card : ZenjiIcons.mobileMoney, color: accent)),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700))), if (method.isDefault) Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: AppColors.brightGreen.withOpacity(.12), borderRadius: BorderRadius.circular(20)), child: const Text('DEFAULT', style: TextStyle(color: AppColors.brightGreen, fontSize: 9, fontWeight: FontWeight.w800))) ]),

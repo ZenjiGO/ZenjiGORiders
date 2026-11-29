@@ -4,6 +4,7 @@ import '../../providers/app_provider.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/tanzania_time.dart';
 import '../ride/ride_history_details_screen.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class RideHistoryScreen extends StatefulWidget {
   const RideHistoryScreen({super.key});
@@ -43,8 +44,8 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
                       backgroundColor: isCancelled
                           ? Colors.red.withOpacity(0.15)
                           : Colors.green.withOpacity(0.15),
-                      child: Icon(
-                        ride.rideType == 'boda' ? Icons.two_wheeler : Icons.local_taxi,
+                      child: ZIcon(
+                        ride.rideType == 'boda' ? ZenjiIcons.boda : ZenjiIcons.taxi,
                         color: isCancelled ? Colors.red : Colors.green,
                       ),
                     ),
@@ -60,7 +61,7 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
                       ),
                     ),
                     isThreeLine: true,
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: const ZIcon(ZenjiIcons.chevron),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(

@@ -41,7 +41,7 @@ class _SizeReporterState extends State<SizeReporter> {
 
 /// Round floating map button (back, re-centre …).
 class MapCircleButton extends StatelessWidget {
-  final IconData icon;
+  final ZenjiIconData icon;
   final bool isDark;
   final String? tooltip;
   final VoidCallback onTap;
@@ -62,7 +62,9 @@ class MapCircleButton extends StatelessWidget {
           child: SizedBox(
             width: 46,
             height: 46,
-            child: Icon(icon, size: 22, color: ZenjiPalette.forBrightness(isDark).ink),
+            child: Center(
+              child: ZIcon(icon, size: 22, color: ZenjiPalette.forBrightness(isDark).ink),
+            ),
           ),
         ),
       ),
@@ -123,7 +125,7 @@ class RouteInfoChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(approximate ? ZenjiIcons.routeApproximate : ZenjiIcons.route, size: 17, color: accent),
+          ZIcon(approximate ? ZenjiIcons.routeApproximate : ZenjiIcons.route, size: 17, color: accent),
           const SizedBox(width: 7),
           Flexible(
             child: Text(

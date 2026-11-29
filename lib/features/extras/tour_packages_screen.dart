@@ -3,6 +3,7 @@ import '../../core/api/rider_api.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/tanzania_time.dart';
 import '../../core/widgets/places_autocomplete_field.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class TourPackagesScreen extends StatefulWidget {
   const TourPackagesScreen({super.key});
@@ -137,7 +138,7 @@ class _TourPackagesScreenState extends State<TourPackagesScreen> {
                               );
                               if (d != null) setLocal(() => date = d);
                             },
-                            icon: const Icon(Icons.calendar_today),
+                            icon: const ZIcon(ZenjiIcons.calendar),
                             label: Text(date == null
                                 ? 'Tour date'
                                 : '${date!.year}-${date!.month.toString().padLeft(2, '0')}-${date!.day.toString().padLeft(2, '0')}'),
@@ -153,7 +154,7 @@ class _TourPackagesScreenState extends State<TourPackagesScreen> {
                               );
                               if (t != null) setLocal(() => time = t);
                             },
-                            icon: const Icon(Icons.access_time),
+                            icon: const ZIcon(ZenjiIcons.accessTime),
                             label: Text(time == null ? 'Time' : time!.format(ctx)),
                           ),
                         ),
@@ -166,12 +167,12 @@ class _TourPackagesScreenState extends State<TourPackagesScreen> {
                         const Spacer(),
                         IconButton(
                           onPressed: tourists > 1 ? () => setLocal(() => tourists--) : null,
-                          icon: const Icon(Icons.remove_circle_outline),
+                          icon: const ZIcon(ZenjiIcons.removeCircle),
                         ),
                         Text('$tourists / $maxTourists', style: const TextStyle(fontWeight: FontWeight.w700)),
                         IconButton(
                           onPressed: tourists < maxTourists ? () => setLocal(() => tourists++) : null,
-                          icon: const Icon(Icons.add_circle_outline),
+                          icon: const ZIcon(ZenjiZenjiIcons.addCircle),
                         ),
                       ],
                     ),
@@ -241,7 +242,7 @@ class _TourPackagesScreenState extends State<TourPackagesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tour Packages'),
-        actions: [IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh))],
+        actions: [IconButton(onPressed: _loading ? null : _load, icon: const ZIcon(ZenjiIcons.refresh))],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -250,7 +251,7 @@ class _TourPackagesScreenState extends State<TourPackagesScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.cloud_off_outlined, size: 42),
+                      const ZIcon(ZenjiIcons.cloudOff, size: 42),
                       const SizedBox(height: 12),
                       Text(_error!, textAlign: TextAlign.center),
                       const SizedBox(height: 12),
@@ -277,7 +278,7 @@ class _TourPackagesScreenState extends State<TourPackagesScreen> {
                           return Card(
                             child: ListTile(
                               contentPadding: const EdgeInsets.all(14),
-                              leading: const Icon(Icons.explore_outlined, size: 32),
+                              leading: const ZIcon(ZenjiIcons.explore, size: 32),
                               title: Text(_text(item, ['name', 'title', 'packageName']), style: const TextStyle(fontWeight: FontWeight.w700)),
                               subtitle: Padding(
                                 padding: const EdgeInsets.only(top: 5),
@@ -289,7 +290,7 @@ class _TourPackagesScreenState extends State<TourPackagesScreen> {
                               isThreeLine: true,
                               trailing: _booking
                                   ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
-                                  : const Icon(Icons.chevron_right),
+                                  : const ZIcon(ZenjiIcons.chevron),
                               onTap: _booking ? null : () => _book(item),
                             ),
                           );
@@ -303,7 +304,7 @@ class _TourPackagesScreenState extends State<TourPackagesScreen> {
                         ..._bookings.map((b) {
                           return Card(
                             child: ListTile(
-                              leading: const Icon(Icons.event_available),
+                              leading: const ZIcon(ZenjiIcons.eventAvailable),
                               title: Text(_text(b, ['package_name', 'name', 'booking_code'], 'Tour')),
                               subtitle: Text(
                                 'When: ${TanzaniaTime.formatString(_text(b, ['pickup_at', 'pickupAt'], ''))}\n'

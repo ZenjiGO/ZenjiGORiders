@@ -6,6 +6,7 @@ import '../../core/utils/tanzania_time.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/ride_model.dart';
 import '../../providers/app_provider.dart';
+import '../../core/theme/zenji_icons.dart';
 
 /// Read-only details for a past (completed/cancelled) ride — never starts searching.
 class RideHistoryDetailsScreen extends StatelessWidget {
@@ -91,8 +92,8 @@ class RideHistoryDetailsScreen extends StatelessWidget {
                       Text('${app.t('Your rating', 'Ukadiriaji')}: '),
                       ...List.generate(
                         5,
-                        (i) => Icon(
-                          i < ride.rating! ? Icons.star : Icons.star_border,
+                        (i) => ZIcon(
+                          i < ride.rating! ? ZenjiIcons.star : ZenjiZenjiIcons.starBorder,
                           color: AppColors.sunsetOrange,
                           size: 18,
                         ),

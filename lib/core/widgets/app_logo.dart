@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_provider.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class AppLogo extends StatelessWidget {
   final double height;
@@ -26,8 +27,8 @@ class AppLogo extends StatelessWidget {
       logo,
       height: height,
       fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => Icon(
-        Icons.local_taxi_rounded,
+      errorBuilder: (_, __, ___) => ZIcon(
+        ZenjiIcons.taxi,
         size: height * 0.8,
         color: Theme.of(context).colorScheme.primary,
       ),

@@ -3,20 +3,21 @@ import 'package:provider/provider.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_provider.dart';
 import '../../core/widgets/places_autocomplete_field.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class SavedLocationsScreen extends StatelessWidget {
   const SavedLocationsScreen({super.key});
 
-  IconData _icon(String label) {
+  ZenjiIconData _icon(String label) {
     switch (label.toLowerCase()) {
       case 'home':
-        return Icons.home_outlined;
+        return ZenjiIcons.homeOutlined;
       case 'work':
-        return Icons.work_outline;
+        return ZenjiIcons.work;
       case 'hotel':
-        return Icons.hotel_outlined;
+        return ZenjiIcons.hotel;
       default:
-        return Icons.location_on_outlined;
+        return ZenjiIcons.locationOutlined;
     }
   }
 
@@ -61,20 +62,20 @@ class SavedLocationsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Saved Locations'),
-        actions: [IconButton(onPressed: () => _add(context), icon: const Icon(Icons.add_location_alt))],
+        actions: [IconButton(onPressed: () => _add(context), icon: const ZIcon(ZenjiIcons.locationAdd))],
       ),
       body: locations.isEmpty
           ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.location_off_outlined, size: 60),
+                  const ZIcon(ZenjiIcons.locationOff, size: 60),
                   const SizedBox(height: 12),
                   const Text('No saved locations.'),
                   const SizedBox(height: 12),
                   ElevatedButton.icon(
                     onPressed: () => _add(context),
-                    icon: const Icon(Icons.add),
+                    icon: const ZIcon(ZenjiIcons.add),
                     label: const Text('Add Location'),
                   ),
                 ],
@@ -88,11 +89,11 @@ class SavedLocationsScreen extends StatelessWidget {
                 final location = locations[index];
                 return Card(
                   child: ListTile(
-                    leading: CircleAvatar(child: Icon(_icon(location.label))),
+                    leading: CircleAvatar(child: ZIcon(_icon(location.label))),
                     title: Text(location.label, style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(location.address),
                     trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
+                      icon: const ZIcon(ZenjiZenjiIcons.deleteOutline),
                       onPressed: () => _remove(context, location),
                     ),
                   ),

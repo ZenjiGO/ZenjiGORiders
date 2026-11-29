@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class ReferralScreen extends StatelessWidget {
   const ReferralScreen({super.key});
@@ -13,7 +14,7 @@ class ReferralScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.card_giftcard_outlined, size: 64),
+              ZIcon(ZenjiIcons.giftOutlined, size: 64),
               SizedBox(height: 16),
               Text(
                 'Referral rewards are not available from the current web API.',

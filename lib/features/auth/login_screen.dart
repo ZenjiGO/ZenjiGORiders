@@ -13,6 +13,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/rider_api.dart';
 import '../home/main_shell.dart';
 import 'signup_screen.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -192,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: ZenjiType.body(_text),
                         decoration: InputDecoration(
                           labelText: context.read<AppProvider>().t('Search country', 'Tafuta nchi'),
-                          prefixIcon: const Icon(Icons.search, color: _textSoft),
+                          prefixIcon: const ZIcon(ZenjiIcons.search, color: _textSoft),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -412,7 +413,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   color: _text,
                                 ),
                               ),
-                              const Icon(Icons.arrow_drop_down, color: _textSoft, size: 20),
+                              const ZIcon(ZenjiIcons.arrowDown, color: _textSoft, size: 20),
                               Container(
                                 width: 1,
                                 height: 20,
@@ -435,7 +436,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: _fieldDecoration(
                       label: app.t('Email address', 'Barua pepe'),
                       hint: 'name@example.com',
-                      prefixIcon: const Icon(Icons.email_outlined, size: 20, color: _textSoft),
+                      prefixIcon: const ZIcon(ZenjiZenjiIcons.emailOutlined, size: 20, color: _textSoft),
                     ),
                   ),
                 const SizedBox(height: 28),
@@ -443,7 +444,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   text: app.t('Send OTP', 'Tuma OTP'),
                   isLoading: _loading,
                   onPressed: _sendOtp,
-                  icon: Icons.send_rounded,
+                  icon: ZenjiIcons.send,
                 ).animate().fadeIn(delay: 450.ms),
               ] else ...[
                 PinCodeTextField(
@@ -494,7 +495,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   text: app.t('Verify & Continue', 'Thibitisha & Endelea'),
                   isLoading: _loading,
                   onPressed: _verifyOtp,
-                  icon: Icons.check_circle_outline_rounded,
+                  icon: ZenjiZenjiIcons.checkPlainOutline,
                 ),
                 TextButton(
                   onPressed: () => setState(() {

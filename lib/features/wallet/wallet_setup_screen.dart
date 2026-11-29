@@ -10,6 +10,7 @@ import '../../core/widgets/loading_button.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_provider.dart';
 import '../../core/api/rider_api.dart';
+import '../../core/theme/zenji_icons.dart';
 
 enum _Stage { form, waiting, success, failed, timedOut }
 
@@ -328,7 +329,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
         const SizedBox(height: 22),
         Text(app.t('Pay using', 'Lipa kwa kutumia'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
         const SizedBox(height: 12),
-        _methodTile('momo', Icons.phone_android_rounded, app.t('Mobile Money', 'Pesa ya simu'), accent),
+        _methodTile('momo', ZenjiIcons.mobileMoney, app.t('Mobile Money', 'Pesa ya simu'), accent),
         const SizedBox(height: 18),
         ..._momoSection(app, muted),
         const SizedBox(height: 16),
@@ -338,7 +339,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
           text: _method == 'card'
               ? app.t('Continue to secure payment', 'Endelea kwenye malipo salama')
               : app.t('Send payment prompt', 'Tuma ombi la malipo'),
-          icon: Icons.lock_rounded,
+          icon: ZenjiIcons.lock,
           isLoading: _loading,
           onPressed: _submit,
         ),
@@ -355,7 +356,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
           decoration: InputDecoration(
             labelText: app.t('Mobile money phone number', 'Namba ya simu ya pesa ya simu'),
             hintText: '0712 345 678',
-            prefixIcon: const Icon(Icons.phone_android),
+            prefixIcon: const ZIcon(ZenjiIcons.mobileMoney),
             errorText: _phoneTouched && !_phoneValid ? app.t('Enter a valid Tanzania number', 'Weka namba sahihi ya Tanzania') : null,
           ),
         ),
@@ -402,7 +403,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: accent.withOpacity(.08), borderRadius: BorderRadius.circular(14)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.verified_user_rounded, color: accent, size: 20),
+          ZIcon(ZenjiZenjiIcons.verifiedUser, color: accent, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -425,7 +426,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
           inputFormatters: cardHolderFormatters,
           decoration: InputDecoration(
             labelText: app.t('Card holder name', 'Jina la mwenye kadi'),
-            prefixIcon: const Icon(Icons.person_outline_rounded),
+            prefixIcon: const ZIcon(ZenjiZenjiIcons.personOutlined),
             errorText: _submitted ? _holderError(app) : null,
           ),
         ),
@@ -439,7 +440,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
           inputFormatters: [CardNumberInputFormatter()],
           decoration: InputDecoration(
             labelText: app.t('Card number', 'Namba ya kadi'),
-            prefixIcon: const Icon(Icons.credit_card_rounded),
+            prefixIcon: const ZIcon(ZenjiIcons.card),
             suffixText: _brand == CardBrand.unknown ? null : _brand.label,
             errorText: _submitted ? _numberError(app) : null,
           ),
@@ -496,7 +497,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: selected ? accent : Colors.transparent, width: 1.5)),
           child: Row(children: [
-            Icon(Icons.credit_card_rounded, color: selected ? accent : null),
+            ZIcon(ZenjiIcons.card, color: selected ? accent : null),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -505,7 +506,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
                 Text('•••• ${m.cardLast4 ?? ''}${(m.expiry ?? '').isEmpty ? '' : '  ·  ${m.expiry}'}', style: const TextStyle(fontSize: 12)),
               ]),
             ),
-            Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? accent : Colors.grey),
+            ZIcon(selected ? ZenjiIcons.radioOn : ZenjiIcons.radioOff, color: selected ? accent : Colors.grey),
           ]),
         ),
       );
@@ -520,15 +521,15 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: selected ? accent : Colors.transparent, width: 1.5)),
           child: Row(children: [
-            Icon(Icons.add_card_rounded, color: selected ? accent : null),
+            ZIcon(ZenjiZenjiIcons.addCard, color: selected ? accent : null),
             const SizedBox(width: 12),
             Expanded(child: Text(app.t('Use a new card', 'Tumia kadi mpya'), style: const TextStyle(fontWeight: FontWeight.w700))),
-            Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? accent : Colors.grey),
+            ZIcon(selected ? ZenjiIcons.radioOn : ZenjiIcons.radioOff, color: selected ? accent : Colors.grey),
           ]),
         ),
       );
 
-  Widget _methodTile(String id, IconData icon, String label, Color accent) {
+  Widget _methodTile(String id, ZenjiIconData icon, String label, Color accent) {
     final selected = _method == id;
     return GestureDetector(
       onTap: () => setState(() => _method = id),
@@ -541,7 +542,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
           border: Border.all(color: selected ? accent : Colors.transparent, width: 1.5),
         ),
         child: Column(children: [
-          Icon(icon, color: selected ? accent : null, size: 30),
+          ZIcon(icon, color: selected ? accent : null, size: 30),
           const SizedBox(height: 8),
           Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
         ]),
@@ -572,7 +573,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
           borderRadius: BorderRadius.circular(24),
         ),
         child: Row(children: [
-          const CircleAvatar(radius: 24, backgroundColor: Colors.white24, child: Icon(Icons.account_balance_wallet_rounded, color: Colors.white)),
+          const CircleAvatar(radius: 24, backgroundColor: Colors.white24, child: ZIcon(ZenjiIcons.wallet, color: Colors.white)),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -600,31 +601,31 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
   // ───────────────────────── status screens ─────────────────────────
   Widget _statusView(AppProvider app, Color accent, {required bool waiting}) {
     final isCard = _method == 'card';
-    IconData icon;
+    ZenjiIconData icon;
     Color color;
     String title;
     String body;
     switch (_stage) {
       case _Stage.success:
-        icon = Icons.check_circle_rounded;
+        icon = ZenjiZenjiIcons.checkPlain;
         color = AppColors.brightGreen;
         title = app.t('Wallet topped up', 'Salio limeongezwa');
         body = app.t('${formatTzs(_amount)} was added. New balance: ${formatTzs(app.walletBalance)}.', '${formatTzs(_amount)} imeongezwa. Salio jipya: ${formatTzs(app.walletBalance)}.');
         break;
       case _Stage.failed:
-        icon = Icons.cancel_rounded;
+        icon = ZenjiIcons.cancel;
         color = Colors.redAccent;
         title = app.t('Payment not completed', 'Malipo hayakukamilika');
         body = app.t('The payment was declined or cancelled. Your wallet was not charged or changed.', 'Malipo yalikataliwa au yalighairiwa. Salio lako halijabadilika.');
         break;
       case _Stage.timedOut:
-        icon = Icons.hourglass_bottom_rounded;
+        icon = ZenjiIcons.hourglass;
         color = Colors.orange;
         title = app.t('Still waiting for confirmation', 'Bado tunasubiri uthibitisho');
         body = app.t('We have not received confirmation yet. If you already approved the payment, your wallet will update automatically once it arrives.', 'Hatujapokea uthibitisho bado. Ikiwa umeshaidhinisha, salio litasasishwa moja kwa moja likifika.');
         break;
       default:
-        icon = isCard ? Icons.lock_clock_rounded : Icons.phone_android_rounded;
+        icon = isCard ? ZenjiIcons.lockClock : ZenjiIcons.mobileMoney;
         color = accent;
         title = isCard ? app.t('Complete payment on the secure page', 'Kamilisha malipo kwenye ukurasa salama') : app.t('Approve the prompt on your phone', 'Idhinisha ombi kwenye simu yako');
         body = isCard
@@ -637,7 +638,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (waiting) SizedBox(width: 72, height: 72, child: CircularProgressIndicator(strokeWidth: 5, color: accent)) else Icon(icon, color: color, size: 84),
+          if (waiting) SizedBox(width: 72, height: 72, child: CircularProgressIndicator(strokeWidth: 5, color: accent)) else ZIcon(icon, color: color, size: 84),
           const SizedBox(height: 22),
           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
@@ -645,7 +646,7 @@ class _WalletSetupScreenState extends State<WalletSetupScreen> {
           const SizedBox(height: 26),
           if (waiting) ...[
             if (isCard && _checkoutUrl != null)
-              SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _openCheckout, icon: const Icon(Icons.open_in_new_rounded), label: Text(app.t('Reopen secure payment page', 'Fungua tena ukurasa wa malipo')))),
+              SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _openCheckout, icon: const ZIcon(ZenjiIcons.openInNew), label: Text(app.t('Reopen secure payment page', 'Fungua tena ukurasa wa malipo')))),
             const SizedBox(height: 8),
             SizedBox(width: double.infinity, child: OutlinedButton(onPressed: _checkNow, child: Text(app.t('I have paid. Check now', 'Nimelipa. Angalia sasa')))),
             TextButton(onPressed: _cancelPayment, child: Text(app.t('Cancel payment', 'Ghairi malipo'))),

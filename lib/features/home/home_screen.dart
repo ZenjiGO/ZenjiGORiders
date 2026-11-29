@@ -12,6 +12,7 @@ import '../../core/map/map_style.dart';
 import '../../core/map/map_widgets.dart';
 import '../../core/map/route_utils.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/zenji_3d_icons.dart';
 import '../../core/theme/zenji_icons.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/money.dart';
@@ -746,18 +747,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Text(app.t('Choose payment method', 'Chagua njia ya malipo'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
               const SizedBox(height: 12),
               ListTile(
-                leading: const CircleAvatar(child: Icon(ZenjiIcons.cash, size: 20)),
+                leading: const CircleAvatar(
+                  backgroundColor: Colors.white,
+                  child: Zenji3dIcon(asset: Zenji3dIcons.cash, size: 36, padding: 2),
+                ),
                 title: Text(app.t('Cash', 'Fedha taslimu')),
                 subtitle: Text(app.t('Pay the driver after the ride', 'Lipa dereva baada ya safari')),
-                trailing: _paymentMethod == 'cash' ? Icon(ZenjiIcons.check, color: accent) : null,
+                trailing: _paymentMethod == 'cash' ? ZIcon(ZenjiZenjiIcons.checkPlain, color: accent) : null,
                 onTap: () => Navigator.pop(ctx, 'cash'),
               ),
               if (app.walletBalance > 0)
                 ListTile(
-                  leading: const CircleAvatar(child: Icon(ZenjiIcons.wallet)),
+                  leading: const CircleAvatar(
+                    backgroundColor: Colors.white,
+                    child: Zenji3dIcon(asset: Zenji3dIcons.wallet, size: 36, padding: 2),
+                  ),
                   title: Text(app.t('ZenjiGO Wallet', 'Pochi ya ZenjiGO')),
                   subtitle: Text('${formatTzs(app.walletBalance)} available'),
-                  trailing: _paymentMethod == 'wallet' ? Icon(ZenjiIcons.check, color: accent) : null,
+                  trailing: _paymentMethod == 'wallet' ? ZIcon(ZenjiZenjiIcons.checkPlain, color: accent) : null,
                   onTap: () => Navigator.pop(ctx, 'wallet'),
                 ),
               ...methods.map((m) {
@@ -765,10 +772,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 final label = isCard ? app.t('Bank Card', 'Kadi ya benki') : (m.provider ?? app.t('Mobile Money', 'Pesa ya simu'));
                 final detail = isCard ? '•••• ${m.cardLast4 ?? ''}' : (m.accountNumber ?? '');
                 return ListTile(
-                  leading: CircleAvatar(child: Icon(isCard ? ZenjiIcons.card : ZenjiIcons.mobileMoney)),
+                  leading: CircleAvatar(
+                    backgroundColor: Colors.white,
+                    child: isCard
+                        ? ZIcon(ZenjiIcons.card, color: accent)
+                        : const Zenji3dIcon(asset: Zenji3dIcons.mobileMoney, size: 36, padding: 2),
+                  ),
                   title: Text(label),
                   subtitle: Text(detail),
-                  trailing: _paymentMethod == m.type ? Icon(ZenjiIcons.check, color: accent) : null,
+                  trailing: _paymentMethod == m.type ? ZIcon(ZenjiZenjiIcons.checkPlain, color: accent) : null,
                   onTap: () => Navigator.pop(ctx, m.type),
                 );
               }),
@@ -778,7 +790,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   Navigator.pop(ctx);
                   Navigator.push(context, MaterialPageRoute(builder: (_) => const PaymentMethodsScreen()));
                 },
-                icon: const Icon(ZenjiIcons.addCard),
+                icon: const ZIcon(ZenjiZenjiIcons.addCard),
                 label: Text(app.t('Add / manage payment methods', 'Ongeza / simamia njia za malipo')),
               ),
             ]),
@@ -808,7 +820,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: Text(app.t('Saved places', 'Maeneo yaliyohifadhiwa'), style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
             ...locs.map((l) => ListTile(
-                  leading: const Icon(ZenjiIcons.savedFilled),
+                  leading: const ZIcon(ZenjiIcons.savedFilled),
                   title: Text(l.label),
                   subtitle: Text(l.address),
                   onTap: () => Navigator.pop(ctx, l),
@@ -956,18 +968,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             if (!searchActive) ...[
                               SizedBox(height: compact ? 8 : 12),
                               SizedBox(
-                                height: 38,
+                                height: 44,
                                 child: ListView(
                                   scrollDirection: Axis.horizontal,
                                   clipBehavior: Clip.none,
                                   children: [
-                                    _chip(ZenjiIcons.parcel, app.t('Parcel', 'Kifurushi'), () {
+                                    _chip3d(Zenji3dIcons.parcel, app.t('Parcel', 'Kifurushi'), () {
                                       Navigator.push(context, MaterialPageRoute(builder: (_) => const ParcelScreen()));
                                     }, isDark),
-                                    _chip(ZenjiIcons.tours, app.t('Tours', 'Ziara'), () {
+                                    _chip3d(Zenji3dIcons.tours, app.t('Tours', 'Ziara'), () {
                                       Navigator.push(context, MaterialPageRoute(builder: (_) => const TourPackagesScreen()));
                                     }, isDark),
-                                    _chip(ZenjiIcons.offers, app.t('Offers', 'Ofa'), () {
+                                    _chip3d(Zenji3dIcons.offers, app.t('Offers', 'Ofa'), () {
                                       Navigator.push(context, MaterialPageRoute(builder: (_) => const PromotionsScreen()));
                                     }, isDark),
                                   ],
@@ -1103,7 +1115,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             trailing: IconButton(
               visualDensity: VisualDensity.compact,
               tooltip: app.t('Use my location', 'Tumia eneo langu'),
-              icon: Icon(ZenjiIcons.gps, size: 19, color: accent),
+              icon: ZIcon(ZenjiIcons.gps, size: 19, color: accent),
               onPressed: () {
                 FocusScope.of(context).unfocus();
                 _loadCurrentLocation();
@@ -1122,7 +1134,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ],
           ),
           _searchRow(
-            leading: Icon(ZenjiIcons.destination, size: 18, color: accent),
+            leading: ZIcon(ZenjiIcons.destination, size: 18, color: accent),
             hint: app.t('Where to?', 'Unakwenda wapi?'),
             ctrl: _toCtrl,
             focus: _toFocus,
@@ -1135,7 +1147,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   : IconButton(
                       visualDensity: VisualDensity.compact,
                       tooltip: app.t('Clear', 'Futa'),
-                      icon: Icon(ZenjiIcons.close, size: 19, color: muted),
+                      icon: ZIcon(ZenjiZenjiIcons.close, size: 19, color: muted),
                       onPressed: _clearDestination,
                     ),
             ),
@@ -1179,7 +1191,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             width: 30,
                             height: 30,
                             decoration: BoxDecoration(color: accent.withValues(alpha: 0.13), shape: BoxShape.circle),
-                            child: Icon(ZenjiIcons.place, size: 17, color: accent),
+                            child: ZIcon(ZenjiIcons.place, size: 17, color: accent),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -1291,7 +1303,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(ZenjiIcons.route, size: 14, color: accent),
+                          ZIcon(ZenjiIcons.route, size: 14, color: accent),
                           const SizedBox(width: 5),
                           Flexible(
                             child: Text(
@@ -1321,7 +1333,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         child: OutlinedButton.icon(
                           onPressed: _pickPaymentMethod,
                           style: _smallOutlined(accent, muted),
-                          icon: const Icon(ZenjiIcons.walletOutlined, size: 17),
+                          icon: const ZIcon(ZenjiIcons.walletOutlined, size: 17),
                           label: Text(
                             AppConstants.paymentMethods
                                 .firstWhere((m) => m['id'] == _paymentMethod, orElse: () => AppConstants.paymentMethods[0])['name']
@@ -1336,7 +1348,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         child: OutlinedButton.icon(
                           onPressed: _pickSavedDestination,
                           style: _smallOutlined(accent, muted),
-                          icon: const Icon(ZenjiIcons.saved, size: 17),
+                          icon: const ZIcon(ZenjiIcons.saved, size: 17),
                           label: Text(app.t('Saved', 'Imehifadhiwa'), maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
                       ),
@@ -1347,7 +1359,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       padding: const EdgeInsets.only(top: 6),
                       child: Row(
                         children: [
-                          const Icon(ZenjiIcons.offerApplied, size: 16, color: AppColors.brightGreen),
+                          const ZIcon(ZenjiIcons.offerApplied, size: 16, color: AppColors.brightGreen),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -1383,7 +1395,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                             child: Row(
                               children: [
-                                Icon(ZenjiIcons.activeRide, color: accent, size: 20),
+                                ZIcon(ZenjiIcons.activeRide, color: accent, size: 20),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
@@ -1393,7 +1405,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                     style: const TextStyle(fontWeight: FontWeight.w700),
                                   ),
                                 ),
-                                const Icon(ZenjiIcons.chevron),
+                                const ZIcon(ZenjiIcons.chevron),
                               ],
                             ),
                           ),
@@ -1465,15 +1477,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             child: Row(
               children: [
-                Container(
-                  width: compact ? 38 : 44,
-                  height: compact ? 38 : 44,
-                  decoration: BoxDecoration(
-                    color: selected ? accent : accent.withValues(alpha: 0.13),
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Icon(r['icon'] as IconData, size: compact ? 22 : 26, color: selected ? Colors.white : accent),
-                ),
+                Builder(builder: (_) {
+                  final icon3d = r['icon3d'] as String?;
+                  final tileSize = compact ? 42.0 : 48.0;
+                  if (icon3d != null) {
+                    return Zenji3dIcon(
+                      asset: icon3d,
+                      size: tileSize,
+                      padding: 2,
+                      backgroundColor: selected
+                          ? accent.withValues(alpha: isDark ? 0.22 : 0.12)
+                          : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white),
+                      borderRadius: 14,
+                    );
+                  }
+                  return Container(
+                    width: compact ? 38 : 44,
+                    height: compact ? 38 : 44,
+                    decoration: BoxDecoration(
+                      color: selected ? accent : accent.withValues(alpha: 0.13),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: ZIcon(r['icon'] as ZenjiIconData, size: compact ? 22 : 26, color: selected ? Colors.white : accent),
+                  );
+                }),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -1502,8 +1529,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _chip(IconData icon, String label, VoidCallback onTap, bool isDark) {
-    final accent = MapUi.accent(isDark);
+  Widget _chip3d(String asset, String label, VoidCallback onTap, bool isDark) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
@@ -1515,12 +1541,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 17, color: accent),
-                const SizedBox(width: 7),
+                Zenji3dIcon(asset: asset, size: 28, padding: 0, borderRadius: 8),
+                const SizedBox(width: 6),
                 Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               ],
             ),

@@ -7,6 +7,7 @@ import '../../providers/app_provider.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../auth/login_screen.dart';
 import '../home/main_shell.dart';
+import '../../core/theme/zenji_icons.dart';
 
 /// Light brand splash: paper surface, faint beach behind the wordmark,
 /// a teal pin drop, and a small road loader.
@@ -266,8 +267,8 @@ class _SplashScreenState extends State<SplashScreen>
                                   width: 148,
                                   height: 148,
                                   fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) => Icon(
-                                    Icons.location_on_rounded,
+                                  errorBuilder: (_, __, ___) => ZIcon(
+                                    ZenjiIcons.destination,
                                     size: 120,
                                     color: look.action,
                                   ),

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/ride_model.dart';
 import '../../providers/app_provider.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class ChatDetailScreen extends StatefulWidget {
   final ChatConversation conversation;
@@ -133,11 +134,11 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(leading: const Icon(Icons.reply_rounded), title: Text(app.t('Reply', 'Jibu')), onTap: () => Navigator.pop(ctx, 'reply')),
-          if (mine) ListTile(leading: const Icon(Icons.edit_rounded), title: Text(app.t('Edit message', 'Hariri ujumbe')), onTap: () => Navigator.pop(ctx, 'edit')),
-          ListTile(leading: const Icon(Icons.copy_rounded), title: Text(app.t('Copy text', 'Nakili maandishi')), onTap: () => Navigator.pop(ctx, 'copy')),
-          if (mine) ListTile(leading: const Icon(Icons.checklist_rounded), title: Text(app.t('Select', 'Chagua')), onTap: () => Navigator.pop(ctx, 'select')),
-          if (mine) ListTile(leading: const Icon(Icons.delete_outline_rounded, color: AppColors.error), title: Text(app.t('Delete message', 'Futa ujumbe'), style: const TextStyle(color: AppColors.error)), onTap: () => Navigator.pop(ctx, 'delete')),
+          ListTile(leading: const ZIcon(ZenjiIcons.reply), title: Text(app.t('Reply', 'Jibu')), onTap: () => Navigator.pop(ctx, 'reply')),
+          if (mine) ListTile(leading: const ZIcon(ZenjiZenjiIcons.edit), title: Text(app.t('Edit message', 'Hariri ujumbe')), onTap: () => Navigator.pop(ctx, 'edit')),
+          ListTile(leading: const ZIcon(ZenjiIcons.copy), title: Text(app.t('Copy text', 'Nakili maandishi')), onTap: () => Navigator.pop(ctx, 'copy')),
+          if (mine) ListTile(leading: const ZIcon(ZenjiZenjiIcons.checkPlainlist), title: Text(app.t('Select', 'Chagua')), onTap: () => Navigator.pop(ctx, 'select')),
+          if (mine) ListTile(leading: const ZIcon(ZenjiZenjiIcons.deleteOutline, color: AppColors.error), title: Text(app.t('Delete message', 'Futa ujumbe'), style: const TextStyle(color: AppColors.error)), onTap: () => Navigator.pop(ctx, 'delete')),
         ]),
       ),
     );
@@ -236,11 +237,11 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: _selectionMode ? Text('${_selectedIds.length} selected') : Text(conv.title),
-        leading: _selectionMode ? IconButton(onPressed: () => setState(_selectedIds.clear), icon: const Icon(Icons.close)) : null,
+        leading: _selectionMode ? IconButton(onPressed: () => setState(_selectedIds.clear), icon: const ZIcon(ZenjiIcons.close)) : null,
         actions: _selectionMode
             ? [
-                IconButton(onPressed: _selectAllMine, icon: const Icon(Icons.select_all_rounded)),
-                IconButton(onPressed: () => _deleteMessages(_selectedIds), icon: const Icon(Icons.delete_outline_rounded)),
+                IconButton(onPressed: _selectAllMine, icon: const ZIcon(ZenjiIcons.selectAll)),
+                IconButton(onPressed: () => _deleteMessages(_selectedIds), icon: const ZIcon(ZenjiZenjiIcons.deleteOutline)),
               ]
             : [
                 Row(children: [
@@ -342,10 +343,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             color: dark ? AppColors.darkCard : AppColors.lightCard,
             child: Row(children: [
-              const Icon(Icons.reply_rounded),
+              const ZIcon(ZenjiIcons.reply),
               const SizedBox(width: 8),
               Expanded(child: Text(_replyingTo!.text, maxLines: 1, overflow: TextOverflow.ellipsis)),
-              IconButton(onPressed: () => setState(() => _replyingTo = null), icon: const Icon(Icons.close)),
+              IconButton(onPressed: () => setState(() => _replyingTo = null), icon: const ZIcon(ZenjiIcons.close)),
             ]),
           ),
         if (_emojiVisible && !_selectionMode)
@@ -362,7 +363,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 7, 8, 7),
               child: Row(children: [
-                IconButton(onPressed: () => setState(() => _emojiVisible = !_emojiVisible), icon: const Icon(Icons.emoji_emotions_outlined)),
+                IconButton(onPressed: () => setState(() => _emojiVisible = !_emojiVisible), icon: const ZIcon(ZenjiIcons.emoji)),
                 Expanded(
                   child: TextField(
                     controller: _controller,
@@ -381,7 +382,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   backgroundColor: accent,
                   child: _sending
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : IconButton(onPressed: _send, icon: const Icon(Icons.send_rounded, color: Colors.white)),
+                      : IconButton(onPressed: _send, icon: const ZIcon(ZenjiIcons.send, color: Colors.white)),
                 ),
               ]),
             ),

@@ -2,13 +2,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_google_places_sdk/flutter_google_places_sdk.dart' as places;
+import '../../core/theme/zenji_icons.dart';
 
 /// Shared Tanzania-scoped Places autocomplete field.
 /// Shows friendly names (primary + secondary), never raw Plus Codes in the field.
 class PlacesAutocompleteField extends StatefulWidget {
   final TextEditingController controller;
   final String hint;
-  final IconData icon;
+  final ZenjiIconData icon;
   final bool enabled;
   final ValueChanged<PlaceSelection>? onSelected;
   final VoidCallback? onUseCurrentLocation;
@@ -18,7 +19,7 @@ class PlacesAutocompleteField extends StatefulWidget {
     super.key,
     required this.controller,
     required this.hint,
-    this.icon = Icons.location_on_outlined,
+    this.icon = ZenjiIcons.locationOutlined,
     this.enabled = true,
     this.onSelected,
     this.onUseCurrentLocation,
@@ -219,7 +220,7 @@ class _PlacesAutocompleteFieldState extends State<PlacesAutocompleteField> {
           enabled: widget.enabled,
           decoration: InputDecoration(
             hintText: widget.hint,
-            prefixIcon: Icon(widget.icon),
+            prefixIcon: ZIcon(widget.icon),
             suffixIcon: _loading
                 ? const Padding(
                     padding: EdgeInsets.all(12),
@@ -228,7 +229,7 @@ class _PlacesAutocompleteFieldState extends State<PlacesAutocompleteField> {
                 : (widget.onUseCurrentLocation != null
                     ? IconButton(
                         tooltip: 'Use current location',
-                        icon: const Icon(Icons.my_location),
+                        icon: const ZIcon(ZenjiIcons.myLocation),
                         onPressed: widget.onUseCurrentLocation,
                       )
                     : null),
@@ -258,7 +259,7 @@ class _PlacesAutocompleteFieldState extends State<PlacesAutocompleteField> {
                 final s = _suggestions[i];
                 return ListTile(
                   dense: true,
-                  leading: const Icon(Icons.place_outlined, size: 20),
+                  leading: const ZIcon(ZenjiIcons.place, size: 20),
                   title: Text(
                     s['main'] ?? '',
                     maxLines: 1,

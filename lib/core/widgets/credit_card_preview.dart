@@ -3,6 +3,7 @@ import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
+import '../../core/theme/zenji_icons.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Card brand helpers
@@ -286,7 +287,7 @@ class CreditCardPreview extends StatelessWidget {
             children: [
               _chip(s),
               SizedBox(width: 10 * s),
-              Icon(Icons.contactless_rounded, color: Colors.white.withOpacity(.85), size: 26 * s),
+              ZIcon(ZenjiIcons.contactless, color: Colors.white.withOpacity(.85), size: 26 * s),
             ],
           ),
           const Spacer(),
@@ -408,7 +409,7 @@ class CreditCardPreview extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(22 * s, 0, 22 * s, 18 * s),
           child: Row(
             children: [
-              Icon(Icons.lock_rounded, size: 13 * s, color: Colors.white60),
+              ZIcon(ZenjiIcons.lock, size: 13 * s, color: Colors.white60),
               SizedBox(width: 6 * s),
               Expanded(
                 child: Text(
@@ -483,7 +484,7 @@ class CreditCardPreview extends StatelessWidget {
           ],
         );
       case CardBrand.unknown:
-        return Icon(Icons.credit_card_rounded, color: Colors.white.withOpacity(.75), size: 28 * s);
+        return ZIcon(ZenjiIcons.card, color: Colors.white.withOpacity(.75), size: 28 * s);
     }
   }
 

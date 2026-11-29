@@ -5,6 +5,7 @@ import '../../core/api/rider_api.dart';
 import '../../core/utils/tanzania_time.dart';
 import '../../core/widgets/places_autocomplete_field.dart';
 import '../../providers/app_provider.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class ParcelScreen extends StatefulWidget {
   const ParcelScreen({super.key});
@@ -170,7 +171,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
                   color: Colors.green.withOpacity(0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check_circle_rounded, size: 72, color: Colors.green),
+                child: const ZIcon(ZenjiZenjiIcons.checkPlain, size: 72, color: Colors.green),
               ),
               const SizedBox(height: 24),
               const Text('Parcel booked successfully', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
@@ -209,7 +210,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
           PlacesAutocompleteField(
             controller: _fromCtrl,
             hint: 'Search pickup in Tanzania…',
-            icon: Icons.my_location,
+            icon: ZenjiIcons.myLocation,
             onUseCurrentLocation: _useCurrentPickup,
             onSelected: (s) => setState(() {
               _fromCtrl.text = s.displayName;
@@ -254,7 +255,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _pickDate,
-                  icon: const Icon(Icons.calendar_today),
+                  icon: const ZIcon(ZenjiIcons.calendar),
                   label: Text(_pickupDate == null
                       ? 'Pickup date'
                       : TanzaniaTime.format(_pickupDate, withTime: false)),
@@ -264,7 +265,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _pickTime,
-                  icon: const Icon(Icons.access_time),
+                  icon: const ZIcon(ZenjiIcons.accessTime),
                   label: Text(_pickupTime == null ? 'Pickup time' : _pickupTime!.format(context)),
                 ),
               ),
@@ -289,7 +290,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
               final when = TanzaniaTime.formatString((p['pickup_at'] ?? p['pickupAt'] ?? '').toString());
               return Card(
                 child: ListTile(
-                  leading: const Icon(Icons.inventory_2_outlined),
+                  leading: const ZIcon(ZenjiIcons.parcel),
                   title: Text((p['parcel_code'] ?? p['code'] ?? 'Parcel').toString()),
                   subtitle: Text(
                     '${p['pickup_address'] ?? ''} → ${p['delivery_address'] ?? ''}\nWhen: $when · Status: $status',

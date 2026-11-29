@@ -45,7 +45,7 @@ class _MainShellState extends State<MainShell> {
               children: [
                 _navItem(0, ZenjiIcons.home, ZenjiIcons.homeOutlined, app.t('Home', 'Nyumbani'), look),
                 _navItem(1, ZenjiIcons.wallet, ZenjiIcons.walletOutlined, app.t('Wallet', 'Pochi'), look),
-                _navItem(2, ZenjiIcons.chat, ZenjiIcons.chatOutlined, app.t('Chat', 'Mazungumzo'), look),
+                _navItem(2, ZenjiZenjiIcons.chat, ZenjiZenjiIcons.chatOutlined, app.t('Chat', 'Mazungumzo'), look),
                 _navItem(3, ZenjiIcons.profile, ZenjiIcons.profileOutlined, app.t('Profile', 'Wasifu'), look),
               ],
             ),
@@ -55,7 +55,7 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  Widget _navItem(int index, IconData active, IconData inactive, String label, ZenjiTheme look) {
+  Widget _navItem(int index, ZenjiIconData active, ZenjiIconData inactive, String label, ZenjiTheme look) {
     final selected = _currentIndex == index;
     final color = selected ? look.action : look.mist;
 
@@ -81,7 +81,7 @@ class _MainShellState extends State<MainShell> {
           children: [
             Builder(builder: (ctx) {
               final unread = index == 2 ? ctx.watch<AppProvider>().totalUnreadChats : 0;
-              final icon = Icon(selected ? active : inactive, color: color, size: 24);
+              final icon = ZIcon(selected ? active : inactive, color: color, size: 24);
               if (unread <= 0) return icon;
               return Badge(label: Text(unread > 9 ? '9+' : '$unread'), child: icon);
             }),

@@ -15,6 +15,7 @@ import '../../core/api/rider_api.dart';
 import '../../providers/app_provider.dart';
 import '../home/main_shell.dart';
 import '../payments/payment_methods_screen.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -24,6 +25,10 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
+  static const Color _text = Color(0xFF3A3A3A);
+  static const Color _textSoft = Color(0xFF6F6F6F);
+  static const Color _line = Color(0xFFE8E8E8);
+
   final _pageController = PageController();
   int _step = 0;
   bool _loading = false;
@@ -272,19 +277,59 @@ class _SignupScreenState extends State<SignupScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
   }
 
+  InputDecoration _fieldDecoration({
+    required String label,
+    String? hint,
+    Widget? prefixIcon,
+    Widget? prefix,
+  }) {
+    final look = ZenjiTheme.of(context);
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixIcon: prefixIcon,
+      prefix: prefix,
+      labelStyle: ZenjiType.body(_textSoft),
+      hintStyle: ZenjiType.body(_textSoft),
+      floatingLabelStyle: ZenjiType.body(_text),
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _line),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _line),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: look.action, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: look.error),
+      ),
+      disabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _line),
+      ),
+    );
+  }
+
   void _showSearchablePicker({
     required String title,
     required List<String> items,
     required ValueChanged<String> onSelect,
   }) {
-    final look = ZenjiTheme.of(context);
     final searchCtrl = TextEditingController();
     List<String> filtered = List.from(items);
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: look.card,
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(ZenjiMetrics.radiusSheet)),
       ),
@@ -303,19 +348,23 @@ class _SignupScreenState extends State<SignupScreen> {
                     Container(
                       width: 40,
                       height: 4,
-                      decoration: BoxDecoration(color: look.line, borderRadius: BorderRadius.circular(2)),
+                      decoration: BoxDecoration(color: _line, borderRadius: BorderRadius.circular(2)),
                     ),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         children: [
-                          Text(title, style: look.rideName.copyWith(fontSize: 18)),
+                          Text(
+                            title,
+                            style: ZenjiType.text(size: 18, weight: FontWeight.w700, color: _text),
+                          ),
                           const SizedBox(height: 12),
                           TextField(
                             controller: searchCtrl,
-                            decoration: InputDecoration(
-                              hintText: context.read<AppProvider>().t('Search...', 'Tafuta...'),
-                              prefixIcon: Icon(Icons.search, color: look.mist),
+                            style: ZenjiType.body(_text),
+                            decoration: _fieldDecoration(
+                              label: context.read<AppProvider>().t('Search...', 'Tafuta...'),
+                              prefixIcon: const ZIcon(ZenjiIcons.search, color: _textSoft),
                             ),
                             onChanged: (q) {
                               setModal(() {
@@ -331,7 +380,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         controller: sc,
                         itemCount: filtered.length,
                         itemBuilder: (_, i) => ListTile(
-                          title: Text(filtered[i], style: look.body),
+                          title: Text(filtered[i], style: ZenjiType.body(_text)),
                           onTap: () {
                             onSelect(filtered[i]);
                             Navigator.pop(ctx);
@@ -355,7 +404,7 @@ class _SignupScreenState extends State<SignupScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: look.card,
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(ZenjiMetrics.radiusSheet)),
       ),
@@ -369,15 +418,16 @@ class _SignupScreenState extends State<SignupScreen> {
               Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: look.line, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: _line, borderRadius: BorderRadius.circular(2)),
               ),
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: TextField(
                   controller: searchCtrl,
-                  decoration: InputDecoration(
-                    hintText: app.t('Search country', 'Tafuta nchi'),
-                    prefixIcon: Icon(Icons.search, color: look.mist),
+                  style: ZenjiType.body(_text),
+                  decoration: _fieldDecoration(
+                    label: app.t('Search country', 'Tafuta nchi'),
+                    prefixIcon: const ZIcon(ZenjiIcons.search, color: _textSoft),
                   ),
                   onChanged: (q) => setModal(() {
                     filtered = _countries
@@ -396,13 +446,13 @@ class _SignupScreenState extends State<SignupScreen> {
                     final selected = c['code'] == _countryCode;
                     return ListTile(
                       leading: Text(c['flag']!, style: const TextStyle(fontSize: 24)),
-                      title: Text(c['name']!, style: look.body),
+                      title: Text(c['name']!, style: ZenjiType.body(_text)),
                       trailing: Text(
                         c['code']!,
                         style: ZenjiType.text(
                           size: 14,
                           weight: FontWeight.w600,
-                          color: selected ? look.action : look.mist,
+                          color: selected ? look.action : _textSoft,
                         ),
                       ),
                       selected: selected,
@@ -428,11 +478,16 @@ class _SignupScreenState extends State<SignupScreen> {
     final look = ZenjiTheme.of(context);
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(app.t('Create Account', 'Unda Akaunti')),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        title: Text(
+          app.t('Create Account', 'Unda Akaunti'),
+          style: ZenjiType.screenTitle(_text),
+        ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: look.ink),
+          icon: const ZIcon(ZenjiIcons.arrowBackIos, color: _text),
           onPressed: () {
             if (_step > 0) {
               setState(() => _step--);
@@ -457,7 +512,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     margin: EdgeInsets.only(right: i == 0 ? 8 : 0),
                     height: 4,
                     decoration: BoxDecoration(
-                      color: i <= _step ? look.action : look.line,
+                      color: i <= _step ? look.action : _line,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -489,114 +544,132 @@ class _SignupScreenState extends State<SignupScreen> {
           const SizedBox(height: 20),
           Text(
             app.t('Personal Details', 'Taarifa Binafsi'),
-            style: look.screenTitle,
+            style: ZenjiType.screenTitle(_text),
           ),
           const SizedBox(height: 8),
           Text(
             app.t('Create your ZenjiGO account', 'Unda akaunti yako ya ZenjiGO'),
-            style: look.body.copyWith(color: look.mist),
+            style: ZenjiType.body(_textSoft),
           ),
           const SizedBox(height: 20),
           TextField(
             controller: _nameCtrl,
             enabled: !_otpSent,
+            style: ZenjiType.body(_text),
             textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: app.t('Full Name', 'Jina Kamili'),
-              prefixIcon: Icon(Icons.person_outline_rounded, color: look.mist),
+            decoration: _fieldDecoration(
+              label: app.t('Full Name', 'Jina Kamili'),
+              prefixIcon: const ZIcon(ZenjiZenjiIcons.personOutlined, color: _textSoft),
             ),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              GestureDetector(
+          TextField(
+            controller: _phoneCtrl,
+            enabled: !_otpSent,
+            style: ZenjiType.body(_text),
+            keyboardType: TextInputType.phone,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: _fieldDecoration(
+              label: app.t('Phone number', 'Nambari ya simu'),
+              hint: '7XX XXX XXX',
+              prefix: GestureDetector(
                 onTap: _otpSent ? null : () => _showCountryPicker(look, app),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-                  decoration: BoxDecoration(
-                    color: look.card,
-                    borderRadius: BorderRadius.circular(ZenjiMetrics.radiusInput),
-                    border: Border.all(color: look.line),
-                  ),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 10),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         _countryCode,
-                        style: ZenjiType.text(size: 15, weight: FontWeight.w600, color: look.ink),
+                        style: ZenjiType.text(size: 15, weight: FontWeight.w600, color: _text),
                       ),
-                      Icon(Icons.arrow_drop_down, color: look.mist),
+                      const ZIcon(ZenjiIcons.arrowDown, color: _textSoft, size: 20),
+                      Container(
+                        width: 1,
+                        height: 20,
+                        margin: const EdgeInsets.only(left: 4),
+                        color: _line,
+                      ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                  controller: _phoneCtrl,
-                  enabled: !_otpSent,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: InputDecoration(
-                    labelText: app.t('Phone', 'Simu'),
-                    prefixIcon: Icon(Icons.phone_android_rounded, size: 20, color: look.mist),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _emailCtrl,
             enabled: !_otpSent,
+            style: ZenjiType.body(_text),
             keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(
-              labelText: app.t('Email', 'Barua pepe'),
-              prefixIcon: Icon(Icons.email_outlined, color: look.mist),
+            decoration: _fieldDecoration(
+              label: app.t('Email', 'Barua pepe'),
+              hint: 'name@example.com',
+              prefixIcon: const ZIcon(ZenjiZenjiIcons.emailOutlined, color: _textSoft),
             ),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _islandCtrl,
             enabled: !_otpSent,
+            style: ZenjiType.body(_text),
             textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: app.t('Island', 'Kisiwa'),
-              hintText: 'e.g. Unguja',
-              prefixIcon: Icon(Icons.landscape_outlined, color: look.mist),
+            decoration: _fieldDecoration(
+              label: app.t('Island', 'Kisiwa'),
+              hint: 'e.g. Unguja',
+              prefixIcon: const ZIcon(ZenjiIcons.landscape, color: _textSoft),
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            app.t('Region / Area', 'Mkoa / Eneo'),
-            style: ZenjiType.text(size: 13, weight: FontWeight.w600, color: look.ink),
-          ),
-          const SizedBox(height: 8),
           AbsorbPointer(
             absorbing: _otpSent,
             child: Opacity(
               opacity: _otpSent ? 0.6 : 1,
-              child: PlacesAutocompleteField(
-                controller: _regionCtrl,
-                hint: app.t('Search area in Tanzania…', 'Tafuta eneo Tanzania…'),
-                icon: Icons.location_on_outlined,
-                onSelected: (sel) {
-                  setState(() {
-                    _region = sel.displayName;
-                    _regionCtrl.text = sel.displayName;
-                    _homeLat = sel.lat;
-                    _homeLng = sel.lng;
-                    _homeAddress = sel.displayName;
-                  });
-                },
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  inputDecorationTheme: InputDecorationTheme(
+                    filled: true,
+                    fillColor: Colors.white,
+                    labelStyle: ZenjiType.body(_textSoft),
+                    hintStyle: ZenjiType.body(_textSoft),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: _line),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: _line),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: look.action, width: 1.5),
+                    ),
+                  ),
+                ),
+                child: PlacesAutocompleteField(
+                  controller: _regionCtrl,
+                  hint: app.t('Region / Area', 'Mkoa / Eneo'),
+                  icon: ZenjiIcons.locationOutlined,
+                  onSelected: (sel) {
+                    setState(() {
+                      _region = sel.displayName;
+                      _regionCtrl.text = sel.displayName;
+                      _homeLat = sel.lat;
+                      _homeLng = sel.lng;
+                      _homeAddress = sel.displayName;
+                    });
+                  },
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 16),
           if (_otpSent) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 24),
             Text(
               app.t('Enter OTP', 'Ingiza OTP'),
-              style: ZenjiType.text(size: 14, weight: FontWeight.w600, color: look.ink),
+              textAlign: TextAlign.center,
+              style: ZenjiType.text(size: 14, weight: FontWeight.w600, color: _text),
             ),
             const SizedBox(height: 12),
             PinCodeTextField(
@@ -604,16 +677,17 @@ class _SignupScreenState extends State<SignupScreen> {
               length: 6,
               controller: _otpCtrl,
               keyboardType: TextInputType.number,
+              textStyle: ZenjiType.text(size: 18, weight: FontWeight.w600, color: _text),
               pinTheme: PinTheme(
                 shape: PinCodeFieldShape.box,
                 borderRadius: BorderRadius.circular(12),
                 fieldHeight: 52,
                 fieldWidth: 48,
-                activeFillColor: look.card,
-                inactiveFillColor: look.card,
+                activeFillColor: Colors.white,
+                inactiveFillColor: Colors.white,
                 selectedFillColor: look.actionWash,
                 activeColor: look.action,
-                inactiveColor: look.line,
+                inactiveColor: _line,
                 selectedColor: look.action,
               ),
               enableActiveFill: true,
@@ -622,7 +696,7 @@ class _SignupScreenState extends State<SignupScreen> {
             if (_countdown > 0)
               Text(
                 app.t('Resend in $_countdown s', 'Tuma tena baada ya $_countdown s'),
-                style: look.meta,
+                style: ZenjiType.meta(_textSoft),
               ),
           ],
           const SizedBox(height: 28),
@@ -632,6 +706,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 : app.t('Send OTP', 'Tuma OTP'),
             isLoading: _loading,
             onPressed: _otpSent ? _verifyAndNext : _sendOtp,
+            icon: _otpSent ? ZenjiZenjiIcons.checkPlainOutline : ZenjiIcons.send,
           ),
         ],
       ),
@@ -646,15 +721,14 @@ class _SignupScreenState extends State<SignupScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(app.t('Your Location', 'Mahali Pako'), style: look.screenTitle),
+          Text(app.t('Your Location', 'Mahali Pako'), style: ZenjiType.screenTitle(_text)),
           const SizedBox(height: 8),
           Text(
             app.t('Help us serve you better in Zanzibar', 'Tusaidie kukuhudumia vizuri Zanzibar'),
-            style: look.body.copyWith(color: look.mist),
+            style: ZenjiType.body(_textSoft),
           ),
           const SizedBox(height: 24),
           _locationField(
-            look,
             app.t('Island', 'Kisiwa'),
             _island,
             () => _showSearchablePicker(
@@ -670,7 +744,6 @@ class _SignupScreenState extends State<SignupScreen> {
           ),
           const SizedBox(height: 14),
           _locationField(
-            look,
             app.t('Region', 'Mkoa'),
             _region,
             _island == null
@@ -691,7 +764,6 @@ class _SignupScreenState extends State<SignupScreen> {
           ),
           const SizedBox(height: 14),
           _locationField(
-            look,
             app.t('District', 'Wilaya'),
             _district,
             _region == null
@@ -707,7 +779,6 @@ class _SignupScreenState extends State<SignupScreen> {
           ),
           const SizedBox(height: 14),
           _locationField(
-            look,
             app.t('Ward (Shehia)', 'Kata (Shehia)'),
             _ward,
             _district == null
@@ -723,7 +794,7 @@ class _SignupScreenState extends State<SignupScreen> {
             text: app.t('Continue to Payments', 'Endelea kwa Malipo'),
             isLoading: _loading,
             onPressed: () => _completeSignup(skipPayment: false),
-            icon: Icons.payment_rounded,
+            icon: ZenjiZenjiIcons.payment,
           ),
           const SizedBox(height: 12),
           LoadingButton(
@@ -736,15 +807,15 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  Widget _locationField(ZenjiTheme look, String label, String? value, VoidCallback? onTap) {
+  Widget _locationField(String label, String? value, VoidCallback? onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
-          color: look.card,
-          borderRadius: BorderRadius.circular(ZenjiMetrics.radiusInput),
-          border: Border.all(color: look.line),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _line),
         ),
         child: Row(
           children: [
@@ -752,20 +823,20 @@ class _SignupScreenState extends State<SignupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: look.meta),
+                  Text(label, style: ZenjiType.meta(_textSoft)),
                   const SizedBox(height: 4),
                   Text(
                     value ?? context.read<AppProvider>().t('Select', 'Chagua'),
                     style: ZenjiType.text(
                       size: 15,
                       weight: value != null ? FontWeight.w600 : FontWeight.w400,
-                      color: value != null ? look.ink : look.mist,
+                      color: value != null ? _text : _textSoft,
                     ),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.keyboard_arrow_down_rounded, color: look.mist),
+            const ZIcon(ZenjiIcons.arrowDown, color: _textSoft),
           ],
         ),
       ),

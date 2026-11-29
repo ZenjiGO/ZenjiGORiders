@@ -6,6 +6,7 @@ import '../../models/ride_model.dart';
 import '../../providers/app_provider.dart';
 import '../../core/api/rider_api.dart';
 import 'chat_detail_screen.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class ChatListScreen extends StatefulWidget {
   const ChatListScreen({super.key});
@@ -45,7 +46,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
         actions: [
           IconButton(
             tooltip: 'Support',
-            icon: const Icon(Icons.support_agent),
+            icon: const ZIcon(ZenjiIcons.support),
             onPressed: () async {
               try {
                 final conv = await context.read<AppProvider>().openSupportChat();
@@ -58,7 +59,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.search),
+            icon: const ZIcon(ZenjiIcons.search),
             onPressed: () async {
               final result = await showSearch<String>(
                 context: context,
@@ -96,7 +97,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     color: AppColors.error,
                     alignment: Alignment.centerRight,
                     padding: const EdgeInsets.only(right: 20),
-                    child: const Icon(Icons.delete, color: Colors.white),
+                    child: const ZIcon(ZenjiIcons.delete, color: Colors.white),
                   ),
                   confirmDismiss: (_) async {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -119,7 +120,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                           ? (dark ? AppColors.aquaGreen : AppColors.oceanTeal)
                           : Colors.grey.shade400,
                       child: chat.isSupport
-                          ? const Icon(Icons.support_agent, color: Colors.white)
+                          ? const ZIcon(ZenjiIcons.support, color: Colors.white)
                           : Text(
                               chat.title.isEmpty ? '?' : chat.title[0],
                               style: const TextStyle(color: Colors.white),
@@ -129,8 +130,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
                       children: [
                         Expanded(child: Text(chat.title)),
                         if (chat.isPinned)
-                          Icon(
-                            Icons.push_pin,
+                          ZIcon(
+                            ZenjiIcons.pushPin,
                             size: 14,
                             color: dark ? AppColors.aquaGreen : AppColors.oceanTeal,
                           ),
@@ -179,13 +180,13 @@ class _ChatSearchDelegate extends SearchDelegate<String> {
 
   @override
   List<Widget>? buildActions(BuildContext context) => [
-        IconButton(onPressed: () => query = '', icon: const Icon(Icons.clear)),
+        IconButton(onPressed: () => query = '', icon: const ZIcon(ZenjiIcons.clear)),
       ];
 
   @override
   Widget? buildLeading(BuildContext context) => IconButton(
         onPressed: () => close(context, ''),
-        icon: const Icon(Icons.arrow_back),
+        icon: const ZIcon(ZenjiIcons.arrowBack),
       );
 
   @override
@@ -208,7 +209,7 @@ class _ChatSearchDelegate extends SearchDelegate<String> {
       itemBuilder: (_, index) {
         final chat = matches[index];
         return ListTile(
-          leading: const CircleAvatar(child: Icon(Icons.chat_bubble_outline)),
+          leading: const CircleAvatar(child: ZIcon(ZenjiZenjiIcons.chatOutlined)),
           title: Text(chat.title),
           subtitle: Text(
             chat.lastMessagePreview.isNotEmpty ? chat.lastMessagePreview : (chat.messages.isEmpty ? '' : chat.messages.last.text),

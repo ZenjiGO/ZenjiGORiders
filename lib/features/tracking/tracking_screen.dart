@@ -11,6 +11,7 @@ import '../../core/map/trip_map.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/directions_service.dart';
 import '../../providers/app_provider.dart';
+import '../../core/theme/zenji_icons.dart';
 
 /// Simple live-tracking view for parcels / tours: a real styled map, the road route between
 /// the two addresses and a vehicle that moves along it.
@@ -124,7 +125,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
           ),
           leading: Padding(
             padding: const EdgeInsets.all(5),
-            child: MapCircleButton(icon: Icons.arrow_back_rounded, isDark: dark, onTap: () => Navigator.pop(context)),
+            child: MapCircleButton(icon: ZenjiIcons.arrowBack, isDark: dark, onTap: () => Navigator.pop(context)),
           ),
         ),
         body: Stack(
@@ -174,16 +175,16 @@ class _TrackingScreenState extends State<TrackingScreen> {
                               child: LinearProgressIndicator(value: _progress / 100, minHeight: 7, color: accent, backgroundColor: accent.withValues(alpha: 0.15)),
                             ),
                             const SizedBox(height: 16),
-                            _point(Icons.my_location_rounded, 'Pickup', widget.from, dark),
+                            _point(ZenjiIcons.myLocation, 'Pickup', widget.from, dark),
                             const SizedBox(height: 10),
-                            _point(Icons.location_on_rounded, 'Destination', widget.to, dark),
+                            _point(ZenjiIcons.destination, 'Destination', widget.to, dark),
                             const SizedBox(height: 16),
                             Row(
                               children: [
                                 Expanded(
                                   child: OutlinedButton.icon(
                                     onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tracking link is ready to share.'))),
-                                    icon: const Icon(Icons.share_location_rounded, size: 18),
+                                    icon: const ZIcon(ZenjiIcons.shareLocation, size: 18),
                                     label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Share')),
                                   ),
                                 ),
@@ -191,7 +192,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
                                 Expanded(
                                   child: ElevatedButton.icon(
                                     onPressed: () => Navigator.pop(context),
-                                    icon: const Icon(Icons.done_rounded, size: 18),
+                                    icon: const ZIcon(ZenjiIcons.done, size: 18),
                                     label: const Text('Close'),
                                   ),
                                 ),
@@ -211,11 +212,11 @@ class _TrackingScreenState extends State<TrackingScreen> {
     );
   }
 
-  Widget _point(IconData icon, String label, String value, bool dark) {
+  Widget _point(ZenjiIconData icon, String label, String value, bool dark) {
     final muted = MapUi.textSecondary(dark);
     return Row(
       children: [
-        Icon(icon, size: 20, color: icon == Icons.location_on_rounded ? AppColors.coral : MapUi.accent(dark)),
+        ZIcon(icon, size: 20, color: icon == ZenjiIcons.destination ? AppColors.coral : MapUi.accent(dark)),
         const SizedBox(width: 10),
         Expanded(
           child: Column(

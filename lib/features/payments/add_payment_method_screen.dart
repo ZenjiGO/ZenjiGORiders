@@ -6,6 +6,7 @@ import '../../core/widgets/credit_card_preview.dart';
 import '../../core/widgets/loading_button.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_provider.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class AddPaymentMethodScreen extends StatefulWidget {
   const AddPaymentMethodScreen({super.key});
@@ -152,7 +153,7 @@ class _AddPaymentMethodScreenState extends State<AddPaymentMethodScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.verified_rounded, color: AppColors.brightGreen),
+            const ZIcon(ZenjiZenjiIcons.verified, color: AppColors.brightGreen),
             const SizedBox(height: 10),
             Text(
               app.t('Payment method added', 'Njia ya malipo imeongezwa'),
@@ -224,7 +225,7 @@ class _AddPaymentMethodScreenState extends State<AddPaymentMethodScreen> {
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(backgroundColor: accent.withOpacity(.18), child: Icon(Icons.shield_rounded, color: accent)),
+                    CircleAvatar(backgroundColor: accent.withOpacity(.18), child: ZIcon(ZenjiIcons.shield, color: accent)),
                     const SizedBox(width: 12),
                     Expanded(child: Text(app.t('Secure payment setup. Your details stay attached to your rider account.', 'Usanidi salama wa malipo. Taarifa zako zitaunganishwa na akaunti yako.'), style: const TextStyle(fontSize: 13, height: 1.35))),
                   ],
@@ -235,9 +236,9 @@ class _AddPaymentMethodScreenState extends State<AddPaymentMethodScreen> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: _methodCard('momo', Icons.phone_android_rounded, app.t('Mobile Money', 'Pesa ya simu'), accent)),
+                  Expanded(child: _methodCard('momo', ZenjiIcons.mobileMoney, app.t('Mobile Money', 'Pesa ya simu'), accent)),
                   const SizedBox(width: 12),
-                  Expanded(child: _methodCard('bank', Icons.credit_card_rounded, app.t('Bank Card', 'Kadi ya benki'), accent)),
+                  Expanded(child: _methodCard('bank', ZenjiIcons.card, app.t('Bank Card', 'Kadi ya benki'), accent)),
                 ],
               ),
               const SizedBox(height: 22),
@@ -274,7 +275,7 @@ class _AddPaymentMethodScreenState extends State<AddPaymentMethodScreen> {
                   inputFormatters: cardHolderFormatters,
                   decoration: InputDecoration(
                     labelText: app.t('Card holder name', 'Jina la mwenye kadi'),
-                    prefixIcon: const Icon(Icons.person_outline_rounded),
+                    prefixIcon: const ZIcon(ZenjiZenjiIcons.personOutlined),
                     errorText: _submitted ? _holderError(app) : null,
                   ),
                 ),
@@ -288,7 +289,7 @@ class _AddPaymentMethodScreenState extends State<AddPaymentMethodScreen> {
                   inputFormatters: [CardNumberInputFormatter()],
                   decoration: InputDecoration(
                     labelText: app.t('Card number', 'Namba ya kadi'),
-                    prefixIcon: const Icon(Icons.credit_card_rounded),
+                    prefixIcon: const ZIcon(ZenjiIcons.card),
                     suffixText: _brand == CardBrand.unknown ? null : _brand.label,
                     errorText: _submitted ? _numberError(app) : null,
                   ),
@@ -342,7 +343,7 @@ class _AddPaymentMethodScreenState extends State<AddPaymentMethodScreen> {
                 onChanged: (v) => setState(() => _makeDefault = v),
               ),
               const SizedBox(height: 18),
-              LoadingButton(text: app.t('Save payment method', 'Hifadhi njia ya malipo'), icon: Icons.lock_rounded, isLoading: _loading, onPressed: _save),
+              LoadingButton(text: app.t('Save payment method', 'Hifadhi njia ya malipo'), icon: ZenjiIcons.lock, isLoading: _loading, onPressed: _save),
 
     ];
   }
@@ -374,7 +375,7 @@ class _AddPaymentMethodScreenState extends State<AddPaymentMethodScreen> {
     );
   }
 
-  Widget _methodCard(String type, IconData icon, String label, Color accent) {
+  Widget _methodCard(String type, ZenjiIconData icon, String label, Color accent) {
     final selected = _type == type;
     return GestureDetector(
       onTap: () => setState(() => _type = type),
@@ -387,7 +388,7 @@ class _AddPaymentMethodScreenState extends State<AddPaymentMethodScreen> {
           border: Border.all(color: selected ? accent : Colors.transparent, width: 1.5),
         ),
         child: Column(children: [
-          Icon(icon, color: selected ? accent : null, size: 30),
+          ZIcon(icon, color: selected ? accent : null, size: 30),
           const SizedBox(height: 8),
           Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
         ]),

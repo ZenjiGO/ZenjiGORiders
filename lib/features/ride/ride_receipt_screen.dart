@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/ride_model.dart';
 import '../../providers/app_provider.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class RideReceiptScreen extends StatelessWidget {
   final RideModel ride;
@@ -36,7 +37,7 @@ class RideReceiptScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  const Icon(Icons.check_circle, color: AppColors.brightGreen, size: 56),
+                  const ZIcon(ZenjiZenjiIcons.checkPlain, color: AppColors.brightGreen, size: 56),
                   const SizedBox(height: 8),
                   Text(
                     app.t('Trip completed', 'Safari imekamilika'),
@@ -48,8 +49,8 @@ class RideReceiptScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
                         5,
-                        (i) => Icon(
-                          i < ride.rating! ? Icons.star : Icons.star_border,
+                        (i) => ZIcon(
+                          i < ride.rating! ? ZenjiIcons.star : ZenjiZenjiIcons.starBorder,
                           color: AppColors.sunsetOrange,
                           size: 22,
                         ),

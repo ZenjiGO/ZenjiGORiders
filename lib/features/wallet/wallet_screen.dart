@@ -7,6 +7,7 @@ import '../payments/payment_methods_screen.dart';
 import 'wallet_setup_screen.dart';
 import 'transaction_history_screen.dart';
 import 'referral_screen.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -38,7 +39,7 @@ class _WalletScreenState extends State<WalletScreen> {
           IconButton(
             tooltip: _hideBalance ? 'Show balance' : 'Hide balance',
             onPressed: () => setState(() => _hideBalance = !_hideBalance),
-            icon: Icon(_hideBalance ? Icons.visibility_off : Icons.visibility),
+            icon: ZIcon(_hideBalance ? ZenjiZenjiIcons.visibilityOff : ZenjiIcons.visibility),
           ),
         ],
       ),
@@ -82,7 +83,7 @@ class _WalletScreenState extends State<WalletScreen> {
                               context,
                               MaterialPageRoute(builder: (_) => const WalletSetupScreen()),
                             ),
-                            icon: const Icon(Icons.add),
+                            icon: const ZIcon(ZenjiIcons.add),
                             label: const Text('Top Up'),
                           ),
                         ),
@@ -93,7 +94,7 @@ class _WalletScreenState extends State<WalletScreen> {
                               context,
                               MaterialPageRoute(builder: (_) => const TransactionHistoryScreen()),
                             ),
-                            icon: const Icon(Icons.history, color: Colors.white),
+                            icon: const ZIcon(ZenjiIcons.history, color: Colors.white),
                             label: const Text('History', style: TextStyle(color: Colors.white)),
                           ),
                         ),
@@ -131,13 +132,13 @@ class _WalletScreenState extends State<WalletScreen> {
                 }).toList(),
               ),
               const SizedBox(height: 28),
-              _tile(context, Icons.payment, 'Payment Methods', () {
+              _tile(context, ZenjiIcons.payment, 'Payment Methods', () {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const PaymentMethodsScreen()));
               }, dark),
-              _tile(context, Icons.receipt_long, 'Transaction History', () {
+              _tile(context, ZenjiIcons.receipt, 'Transaction History', () {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionHistoryScreen()));
               }, dark),
-              _tile(context, Icons.card_giftcard, 'Refer & Earn', () {
+              _tile(context, ZenjiIcons.gift, 'Refer & Earn', () {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const ReferralScreen()));
               }, dark),
             ],
@@ -147,13 +148,13 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
-  Widget _tile(BuildContext context, IconData icon, String title, VoidCallback action, bool dark) {
+  Widget _tile(BuildContext context, ZenjiIconData icon, String title, VoidCallback action, bool dark) {
     return Card(
       child: ListTile(
         onTap: action,
-        leading: Icon(icon, color: dark ? AppColors.aquaGreen : AppColors.oceanTeal),
+        leading: ZIcon(icon, color: dark ? AppColors.aquaGreen : AppColors.oceanTeal),
         title: Text(title),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const ZIcon(ZenjiIcons.chevron),
       ),
     );
   }

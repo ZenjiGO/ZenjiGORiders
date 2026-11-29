@@ -8,6 +8,7 @@ import '../../core/widgets/loading_button.dart';
 import '../../core/utils/location_access.dart';
 import '../../providers/app_provider.dart';
 import '../auth/login_screen.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -17,6 +18,10 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+  static const Color _text = Color(0xFF3A3A3A);
+  static const Color _textSoft = Color(0xFF6F6F6F);
+  static const Color _line = Color(0xFFE8E8E8);
+
   final PageController _pageController = PageController();
   int _currentPage = 0;
   bool _locationGranted = false;
@@ -83,21 +88,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final look = ZenjiTheme.of(context);
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  if (_currentPage > 0)
+                    IconButton(
+                      onPressed: () => _pageController.previousPage(
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeInOut,
+                      ),
+                      icon: const ZIcon(ZenjiIcons.arrowBackIos, size: 18, color: _text),
+                    )
+                  else
+                    const SizedBox(width: 48),
+                  const Spacer(),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                     decoration: BoxDecoration(
-                      color: look.card,
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: look.line),
+                      border: Border.all(color: _line),
                     ),
                     child: Row(
                       children: [
@@ -114,7 +129,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 controller: _pageController,
                 onPageChanged: (i) => setState(() => _currentPage = i),
                 children: [
-                  _buildAboutPage(app, look),
+                  _buildWelcomePage(app, look),
                   _buildPermissionsPage(app, look),
                 ],
               ),
@@ -128,21 +143,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     count: 2,
                     effect: ExpandingDotsEffect(
                       activeDotColor: look.action,
-                      dotColor: look.line,
+                      dotColor: _line,
                       dotHeight: 8,
                       dotWidth: 8,
                       expansionFactor: 3,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   LoadingButton(
                     text: _currentPage == 0
                         ? app.t('Next', 'Endelea')
                         : app.t('Get Started', 'Anza Sasa'),
                     onPressed: _next,
-                    icon: _currentPage == 1
-                        ? Icons.arrow_forward_rounded
-                        : Icons.arrow_forward_rounded,
+                    icon: ZenjiIcons.arrowForward,
                   ),
                 ],
               ),
@@ -169,30 +182,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           style: ZenjiType.text(
             size: 13,
             weight: FontWeight.w600,
-            color: selected ? look.onAction : look.mist,
+            color: selected ? Colors.white : _textSoft,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildAboutPage(AppProvider app, ZenjiTheme look) {
+  Widget _buildWelcomePage(AppProvider app, ZenjiTheme look) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 12),
-          const AppLogo(height: 70, preferLight: true)
+          const AppLogo(height: 56, preferLight: true)
               .animate()
-              .fadeIn(duration: 600.ms)
-              .slideY(begin: -0.2, end: 0),
+              .fadeIn(duration: 500.ms)
+              .slideY(begin: -0.15, end: 0),
           const SizedBox(height: 20),
-          // Soft island photo — faint, not a dark marketing card.
+
           ClipRRect(
-            borderRadius: BorderRadius.circular(ZenjiMetrics.radiusCard),
-            child: SizedBox(
-              height: 160,
-              width: double.infinity,
+            borderRadius: BorderRadius.circular(20),
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -207,68 +219,69 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          look.card.withValues(alpha: 0.05),
-                          look.ink.withValues(alpha: 0.45),
+                          Colors.black.withValues(alpha: 0.05),
+                          Colors.black.withValues(alpha: 0.45),
                         ],
                       ),
                     ),
                   ),
                   Positioned(
-                    left: 18,
+                    left: 16,
+                    right: 16,
                     bottom: 14,
                     child: Text(
-                      'Zanzibar • Unguja • Pemba',
+                      app.t('Ride across Zanzibar', 'Safiri Zanzibar'),
                       style: ZenjiType.text(
-                        size: 14,
+                        size: 16,
                         weight: FontWeight.w700,
-                        color: look.card,
+                        color: Colors.white,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-          ).animate().fadeIn(duration: 650.ms).scale(begin: const Offset(0.98, 0.98)),
-          const SizedBox(height: 24),
+          ).animate().fadeIn(duration: 550.ms).scale(begin: const Offset(0.98, 0.98)),
+
+          const SizedBox(height: 28),
           Text(
             app.t('Welcome to ZenjiGO', 'Karibu ZenjiGO'),
-            textAlign: TextAlign.center,
-            style: look.screenTitle.copyWith(fontSize: 26),
-          ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.2, end: 0),
-          const SizedBox(height: 12),
+            style: ZenjiType.screenTitle(_text).copyWith(fontSize: 28),
+          ).animate().fadeIn(delay: 150.ms).slideY(begin: 0.15, end: 0),
+          const SizedBox(height: 10),
           Text(
             app.t(
               'Your trusted ride partner in Zanzibar. Fast, safe & affordable rides across Unguja & Pemba.',
               'Mshirika wako wa kuaminika wa usafiri Zanzibar. Safari za haraka, salama na nafuu Unguja na Pemba.',
             ),
-            textAlign: TextAlign.center,
-            style: look.body.copyWith(color: look.mist, height: 1.5, fontSize: 15),
-          ).animate().fadeIn(delay: 350.ms),
+            style: ZenjiType.body(_textSoft).copyWith(height: 1.5, fontSize: 15),
+          ).animate().fadeIn(delay: 250.ms),
+
           const SizedBox(height: 28),
-          _featureCard(
+          _featureRow(
             look,
-            Icons.two_wheeler_rounded,
+            ZenjiIcons.boda,
             app.t('Boda, Bajaji & Taxi', 'Boda, Bajaji & Teksi'),
             app.t('Choose the ride that fits your trip', 'Chagua usafiri unaofaa safari yako'),
             0,
           ),
-          _featureCard(
+          _featureRow(
             look,
-            Icons.my_location_rounded,
+            ZenjiIcons.myLocation,
             app.t('Live Tracking', 'Ufuatiliaji wa Moja kwa Moja'),
             app.t('Track your driver in real-time', 'Fuatilia dereva wako kwa wakati halisi'),
             1,
           ),
-          _featureCard(
+          _featureRow(
             look,
-            Icons.payments_rounded,
+            ZenjiIcons.cash,
             app.t('Flexible Payments', 'Malipo Rahisi'),
             app.t('Cash, M-Pesa, Airtel, Wallet & more', 'Fedha, M-Pesa, Airtel, Pochi na zaidi'),
             2,
           ),
-          _featureCard(
+          _featureRow(
             look,
-            Icons.support_agent_rounded,
+            ZenjiIcons.support,
             app.t('24/7 Support', 'Msaada 24/7'),
             app.t('We are always here for you', 'Tuko hapa kila wakati kwa ajili yako'),
             3,
@@ -278,67 +291,77 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _featureCard(
+  Widget _featureRow(
     ZenjiTheme look,
-    IconData icon,
+    ZenjiIconData icon,
     String title,
     String subtitle,
     int index,
   ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: look.card,
-        borderRadius: BorderRadius.circular(ZenjiMetrics.radiusRow),
-        border: Border.all(color: look.line),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _line),
       ),
       child: Row(
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: look.actionWash,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: look.action),
+            child: ZIcon(icon, color: look.action, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: look.rideName),
+                Text(
+                  title,
+                  style: ZenjiType.text(size: 15, weight: FontWeight.w700, color: _text),
+                ),
                 const SizedBox(height: 2),
-                Text(subtitle, style: look.meta),
+                Text(
+                  subtitle,
+                  style: ZenjiType.meta(_textSoft),
+                ),
               ],
             ),
           ),
         ],
       ),
-    ).animate().fadeIn(delay: (400 + index * 100).ms).slideX(begin: 0.1, end: 0);
+    ).animate().fadeIn(delay: (350 + index * 80).ms).slideX(begin: 0.06, end: 0);
   }
 
   Widget _buildPermissionsPage(AppProvider app, ZenjiTheme look) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 20),
-          Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(
-              color: look.actionWash,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.security_rounded, size: 44, color: look.action),
-          ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
+          Center(
+            child: Container(
+              width: 84,
+              height: 84,
+              decoration: BoxDecoration(
+                color: look.actionWash,
+                shape: BoxShape.circle,
+                border: Border.all(color: _line),
+              ),
+              child: ZIcon(Icons.shield_outlined, size: 40, color: look.action),
+            ).animate().scale(duration: 450.ms, curve: Curves.easeOutBack),
+          ),
           const SizedBox(height: 24),
           Text(
             app.t('Enable Permissions', 'Ruhusu Ruhusa'),
-            style: look.screenTitle.copyWith(fontSize: 26),
+            textAlign: TextAlign.center,
+            style: ZenjiType.screenTitle(_text).copyWith(fontSize: 26),
           ),
           const SizedBox(height: 10),
           Text(
@@ -347,12 +370,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               'Ili kukupa huduma bora, tunahitaji ruhusa chache.',
             ),
             textAlign: TextAlign.center,
-            style: look.body.copyWith(color: look.mist),
+            style: ZenjiType.body(_textSoft).copyWith(height: 1.45),
           ),
-          const SizedBox(height: 36),
+          const SizedBox(height: 32),
           _permissionTile(
             look,
-            Icons.location_on_rounded,
+            ZenjiIcons.destination,
             app.t('Location Access', 'Ufikiaji wa Mahali'),
             app.t(
               'Required to find nearby drivers and show your position on the map.',
@@ -369,10 +392,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             },
             true,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           _permissionTile(
             look,
-            Icons.notifications_active_rounded,
+            ZenjiIcons.notificationsActive,
             app.t('Offers & Updates', 'Ofa na Taarifa'),
             app.t(
               'Receive exclusive promotions, ride updates and news from ZenjiGO.',
@@ -382,11 +405,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             (v) => setState(() => _subscribeOffers = v),
             false,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           if (!_locationGranted)
-            Text(
-              app.t('Location is required to continue', 'Mahali inahitajika kuendelea'),
-              style: ZenjiType.meta(look.error),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: look.error.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: look.error.withValues(alpha: 0.25)),
+              ),
+              child: Row(
+                children: [
+                  ZIcon(Icons.info_outline_rounded, size: 18, color: look.error),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      app.t('Location is required to continue', 'Mahali inahitajika kuendelea'),
+                      style: ZenjiType.meta(look.error),
+                    ),
+                  ),
+                ],
+              ),
             ),
         ],
       ),
@@ -395,7 +434,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _permissionTile(
     ZenjiTheme look,
-    IconData icon,
+    ZenjiIconData icon,
     String title,
     String subtitle,
     bool value,
@@ -405,10 +444,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: look.card,
-        borderRadius: BorderRadius.circular(ZenjiMetrics.radiusRow),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: value ? look.action : look.line,
+          color: value ? look.action : _line,
           width: value ? 1.5 : 1,
         ),
       ),
@@ -421,7 +460,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               color: look.actionWash,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: look.action, size: 22),
+            child: ZIcon(icon, color: look.action, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -430,23 +469,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               children: [
                 Row(
                   children: [
-                    Text(title, style: look.rideName),
+                    Flexible(
+                      child: Text(
+                        title,
+                        style: ZenjiType.text(size: 15, weight: FontWeight.w700, color: _text),
+                      ),
+                    ),
                     if (required) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 4),
                       Text('*', style: TextStyle(color: look.error, fontWeight: FontWeight.bold)),
                     ],
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(subtitle, style: look.meta.copyWith(height: 1.3)),
+                Text(
+                  subtitle,
+                  style: ZenjiType.meta(_textSoft).copyWith(height: 1.35),
+                ),
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Switch.adaptive(
             value: value,
             onChanged: onChanged,
             activeTrackColor: look.action,
-            activeThumbColor: look.card,
+            activeThumbColor: Colors.white,
           ),
         ],
       ),

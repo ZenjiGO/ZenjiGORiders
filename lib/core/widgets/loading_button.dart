@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import '../theme/zenji_icons.dart';
 import '../theme/zenji_theme.dart';
 
 class LoadingButton extends StatelessWidget {
@@ -10,7 +11,7 @@ class LoadingButton extends StatelessWidget {
   final Color? backgroundColor;
   final Color? textColor;
   final double? width;
-  final IconData? icon;
+  final ZenjiZenjiIconData? icon;
 
   const LoadingButton({
     super.key,
@@ -46,7 +47,7 @@ class LoadingButton extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, size: 20, color: bg),
+                      ZIcon(icon!, size: 20, color: bg),
                       const SizedBox(width: 8),
                     ],
                     Text(text, style: TextStyle(color: bg, fontWeight: FontWeight.w600, fontSize: 16)),
@@ -74,7 +75,7 @@ class LoadingButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, size: 20),
+                    ZIcon(icon!, size: 20, color: fg),
                     const SizedBox(width: 8),
                   ],
                   Text(text, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),

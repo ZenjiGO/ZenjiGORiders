@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class TransactionHistoryScreen extends StatelessWidget {
   const TransactionHistoryScreen({super.key});
@@ -27,12 +28,12 @@ class TransactionHistoryScreen extends StatelessWidget {
                     backgroundColor: credit
                         ? AppColors.brightGreen.withOpacity(0.15)
                         : AppColors.error.withOpacity(0.12),
-                    child: Icon(
+                    child: ZIcon(
                       t.type == 'topup'
-                          ? Icons.add
+                          ? ZenjiIcons.add
                           : t.type == 'tip'
-                              ? Icons.volunteer_activism
-                              : Icons.directions_car,
+                              ? ZenjiIcons.charity
+                              : ZenjiIcons.car,
                       color: credit ? AppColors.brightGreen : AppColors.error,
                     ),
                   ),

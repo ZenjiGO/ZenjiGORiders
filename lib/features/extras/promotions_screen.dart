@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../providers/app_provider.dart';
 import 'package:provider/provider.dart';
+import '../../core/theme/zenji_icons.dart';
 
 class PromotionsScreen extends StatefulWidget {
   const PromotionsScreen({super.key});
@@ -63,7 +64,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Promotions & Offers'), actions: [
-        IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh)),
+        IconButton(onPressed: _loading ? null : _load, icon: const ZIcon(ZenjiIcons.refresh)),
       ]),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -88,10 +89,10 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                             final offer = _offers[index];
                             return Card(child: ListTile(
                               contentPadding: const EdgeInsets.all(16),
-                              leading: const CircleAvatar(child: Icon(Icons.local_offer_outlined)),
+                              leading: const CircleAvatar(child: ZIcon(ZenjiIcons.offerOutlined)),
                               title: Text(_value(offer, ['code', 'promoCode', 'name', 'title'], 'Promotion'), style: const TextStyle(fontWeight: FontWeight.bold)),
                               subtitle: Text(_value(offer, ['description', 'details', 'discountDescription'])),
-                              trailing: const Icon(Icons.chevron_right),
+                              trailing: const ZIcon(ZenjiIcons.chevron),
                               onTap: () => _apply(offer),
                             ));
                           },
