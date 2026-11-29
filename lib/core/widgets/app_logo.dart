@@ -5,13 +5,20 @@ import '../../providers/app_provider.dart';
 class AppLogo extends StatelessWidget {
   final double height;
   final bool animated;
+  /// Entry screens (splash, login, sign up) always show the light mark.
+  final bool preferLight;
 
-  const AppLogo({super.key, this.height = 80, this.animated = false});
+  const AppLogo({
+    super.key,
+    this.height = 80,
+    this.animated = false,
+    this.preferLight = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.watch<AppProvider>().isDark;
-    final logo = isDark
+    final logo = (!preferLight && isDark)
         ? 'assets/logos/logo_dark.png'
         : 'assets/logos/logo_light.png';
 

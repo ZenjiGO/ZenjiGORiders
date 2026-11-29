@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../theme/zenji_icons.dart';
 
 class AppConstants {
   static const String appName = 'ZenjiGO';
@@ -11,17 +11,17 @@ class AppConstants {
 
   // Ride types
   static const List<Map<String, dynamic>> rideTypes = [
-    {'id': 'boda', 'name': 'Boda', 'nameSw': 'Boda', 'icon': Icons.two_wheeler_rounded},
-    {'id': 'bajaji', 'name': 'Bajaji', 'nameSw': 'Bajaji', 'icon': Icons.electric_rickshaw_rounded},
-    {'id': 'taxi', 'name': 'Taxi', 'nameSw': 'Teksi', 'icon': Icons.local_taxi_rounded},
+    {'id': 'boda', 'name': 'Boda', 'nameSw': 'Boda', 'icon': ZenjiIcons.boda, 'seats': 1},
+    {'id': 'bajaji', 'name': 'Bajaji', 'nameSw': 'Bajaji', 'icon': ZenjiIcons.bajaji, 'seats': 3},
+    {'id': 'taxi', 'name': 'Taxi', 'nameSw': 'Teksi', 'icon': ZenjiIcons.taxi, 'seats': 4},
   ];
 
   // Payment methods
   static const List<Map<String, dynamic>> paymentMethods = [
-    {'id': 'cash', 'name': 'Cash', 'nameSw': 'Fedha Taslimu', 'icon': Icons.payments_rounded},
-    {'id': 'momo', 'name': 'Mobile Money', 'nameSw': 'Pesa za Simu', 'icon': Icons.phone_android_rounded},
-    {'id': 'bank', 'name': 'Bank Card', 'nameSw': 'Kadi ya Benki', 'icon': Icons.credit_card_rounded},
-    {'id': 'wallet', 'name': 'ZenjiGO Wallet', 'nameSw': 'Pochi ya ZenjiGO', 'icon': Icons.account_balance_wallet_rounded},
+    {'id': 'cash', 'name': 'Cash', 'nameSw': 'Fedha Taslimu', 'icon': ZenjiIcons.cash},
+    {'id': 'momo', 'name': 'Mobile Money', 'nameSw': 'Pesa za Simu', 'icon': ZenjiIcons.mobileMoney},
+    {'id': 'bank', 'name': 'Bank Card', 'nameSw': 'Kadi ya Benki', 'icon': ZenjiIcons.card},
+    {'id': 'wallet', 'name': 'ZenjiGO Wallet', 'nameSw': 'Pochi ya ZenjiGO', 'icon': ZenjiIcons.wallet},
   ];
 
   static const List<Map<String, String>> mobileProviders = [

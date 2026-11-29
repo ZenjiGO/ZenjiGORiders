@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import '../theme/app_colors.dart';
+import '../theme/zenji_theme.dart';
 
 class LoadingButton extends StatelessWidget {
   final String text;
@@ -26,9 +26,9 @@ class LoadingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = backgroundColor ?? AppColors.brightGreen;
-    final fg = textColor ?? AppColors.white;
+    final look = ZenjiTheme.of(context);
+    final bg = backgroundColor ?? look.action;
+    final fg = textColor ?? look.onAction;
 
     if (isOutlined) {
       return SizedBox(
@@ -38,7 +38,7 @@ class LoadingButton extends StatelessWidget {
           onPressed: isLoading ? null : onPressed,
           style: OutlinedButton.styleFrom(
             side: BorderSide(color: bg, width: 1.5),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(ZenjiMetrics.radiusButton)),
           ),
           child: isLoading
               ? SpinKitThreeBounce(color: bg, size: 20)
@@ -64,12 +64,12 @@ class LoadingButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: bg,
           foregroundColor: fg,
-          disabledBackgroundColor: bg.withOpacity(0.6),
+          disabledBackgroundColor: bg.withValues(alpha: 0.6),
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(ZenjiMetrics.radiusButton)),
         ),
         child: isLoading
-            ? const SpinKitThreeBounce(color: Colors.white, size: 20)
+            ? SpinKitThreeBounce(color: fg, size: 20)
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
-import '../theme/app_colors.dart';
+import '../theme/zenji_theme.dart';
 
 /// ZenjiGO "Zanzibar lagoon" map look: warm sand land, turquoise water, coral highways (light) and a
 /// midnight-lagoon dark theme. Low-noise by design so routes, pins and vehicles stand out.
@@ -15,13 +15,15 @@ class MapStyles {
 
 /// Shared visual constants + polyline builders for map screens.
 class MapUi {
-  static Color panelColor(bool isDark) => isDark ? const Color(0xFF123846) : Colors.white;
-  static Color panelSubtle(bool isDark) => isDark ? const Color(0xFF1B4B5B) : const Color(0xFFF1F6F6);
-  static Color accent(bool isDark) => isDark ? AppColors.aquaGreen : AppColors.oceanTeal;
-  static Color textSecondary(bool isDark) => isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+  static ZenjiPalette _palette(bool isDark) => ZenjiPalette.forBrightness(isDark);
 
-  static Color routeCore(bool isDark) => isDark ? AppColors.aquaGreen : AppColors.oceanTeal;
-  static Color routeCasing(bool isDark) => isDark ? const Color(0xFF06202C) : Colors.white;
+  static Color panelColor(bool isDark) => _palette(isDark).card;
+  static Color panelSubtle(bool isDark) => _palette(isDark).subtle;
+  static Color accent(bool isDark) => _palette(isDark).action;
+  static Color textSecondary(bool isDark) => _palette(isDark).mist;
+
+  static Color routeCore(bool isDark) => _palette(isDark).action;
+  static Color routeCasing(bool isDark) => _palette(isDark).routeCasing;
 
   /// Professional two-layer route: a wide casing under a slimmer coloured core with round caps/joins.
   static Set<gmaps.Polyline> routeLine({
@@ -30,8 +32,10 @@ class MapUi {
     required bool isDark,
     int zIndex = 2,
     double width = 6,
+    Color? core,
   }) {
     if (points.length < 2) return const {};
+    final coreColor = core ?? routeCore(isDark);
     return {
       gmaps.Polyline(
         polylineId: gmaps.PolylineId('$id-casing'),
@@ -46,7 +50,7 @@ class MapUi {
       gmaps.Polyline(
         polylineId: gmaps.PolylineId('$id-core'),
         points: points,
-        color: routeCore(isDark),
+        color: coreColor,
         width: width.round(),
         startCap: gmaps.Cap.roundCap,
         endCap: gmaps.Cap.roundCap,
@@ -67,7 +71,7 @@ class MapUi {
       gmaps.Polyline(
         polylineId: gmaps.PolylineId('$id-travelled'),
         points: points,
-        color: (isDark ? Colors.white : AppColors.deepNavy).withValues(alpha: 0.28),
+        color: ZenjiPalette.forBrightness(isDark).ink.withValues(alpha: 0.28),
         width: 5,
         startCap: gmaps.Cap.roundCap,
         endCap: gmaps.Cap.roundCap,
@@ -88,7 +92,7 @@ class MapUi {
       gmaps.Polyline(
         polylineId: gmaps.PolylineId('$id-secondary'),
         points: points,
-        color: (isDark ? Colors.white : AppColors.deepNavy).withValues(alpha: 0.45),
+        color: ZenjiPalette.forBrightness(isDark).ink.withValues(alpha: 0.45),
         width: 4,
         patterns: [gmaps.PatternItem.dash(14), gmaps.PatternItem.gap(10)],
         startCap: gmaps.Cap.roundCap,

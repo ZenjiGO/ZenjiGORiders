@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../services/push_service.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/zenji_theme.dart';
 import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/loading_button.dart';
 import '../../models/user_model.dart';
@@ -22,6 +22,11 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  /// Soft charcoal — readable without full black.
+  static const Color _text = Color(0xFF3A3A3A);
+  static const Color _textSoft = Color(0xFF6F6F6F);
+  static const Color _line = Color(0xFFE8E8E8);
+
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
   final _otpController = TextEditingController();
@@ -90,7 +95,10 @@ class _LoginScreenState extends State<LoginScreen> {
         await RiderApi.sendOtp(email: email);
       }
       if (!mounted) return;
-      setState(() { _otpSent = true; _countdown = 60; });
+      setState(() {
+        _otpSent = true;
+        _countdown = 60;
+      });
       _startCountdown();
       _showSnack(_usePhone
           ? app.t('Verification code sent by SMS', 'Nambari ya uthibitisho imetumwa kwa SMS')
@@ -112,7 +120,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _verifyOtp() async {
-    if (_otpController.text.trim().length != 6) { _showSnack(context.read<AppProvider>().t('Enter the 6-digit OTP', 'Ingiza OTP ya tarakimu 6')); return; }
+    if (_otpController.text.trim().length != 6) {
+      _showSnack(context.read<AppProvider>().t('Enter the 6-digit OTP', 'Ingiza OTP ya tarakimu 6'));
+      return;
+    }
     setState(() => _loading = true);
     try {
       final data = await RiderApi.verifyOtp(
@@ -121,11 +132,20 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _usePhone ? null : _emailController.text.trim().toLowerCase(),
       );
       await ApiClient.saveTokens(data);
-      final user=UserModel.fromJson(Map<String,dynamic>.from(data['user']??{})); await context.read<AppProvider>().login(user);
+      final user = UserModel.fromJson(Map<String, dynamic>.from(data['user'] ?? {}));
+      await context.read<AppProvider>().login(user);
       await PushService.instance.init();
       await PushService.instance.registerTokenNow();
-      if(!mounted)return; Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder:(_)=>const MainShell()),(_)=>false);
-    } catch(e) { if(mounted) _showSnack(e.toString().replaceFirst('Exception: ','')); } finally { if(mounted) setState(()=>_loading=false); }
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const MainShell()),
+        (_) => false,
+      );
+    } catch (e) {
+      if (mounted) _showSnack(e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   void _showSnack(String msg) {
@@ -134,16 +154,16 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _showCountryPicker() {
-    final isDark = context.read<AppProvider>().isDark;
+    final look = ZenjiTheme.of(context);
     final searchCtrl = TextEditingController();
     List<Map<String, String>> filtered = List.from(_countries);
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(ZenjiMetrics.radiusSheet)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
@@ -161,7 +181,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade400,
+                        color: _line,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -169,9 +189,21 @@ class _LoginScreenState extends State<LoginScreen> {
                       padding: const EdgeInsets.all(16),
                       child: TextField(
                         controller: searchCtrl,
+                        style: ZenjiType.body(_text),
                         decoration: InputDecoration(
-                          hintText: context.read<AppProvider>().t('Search country', 'Tafuta nchi'),
-                          prefixIcon: const Icon(Icons.search),
+                          labelText: context.read<AppProvider>().t('Search country', 'Tafuta nchi'),
+                          prefixIcon: const Icon(Icons.search, color: _textSoft),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: _line),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: look.action, width: 1.5),
+                          ),
                         ),
                         onChanged: (q) {
                           setModal(() {
@@ -193,14 +225,17 @@ class _LoginScreenState extends State<LoginScreen> {
                           final selected = c['code'] == _countryCode;
                           return ListTile(
                             leading: Text(c['flag']!, style: const TextStyle(fontSize: 28)),
-                            title: Text(c['name']!),
-                            trailing: Text(c['code']!, style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: selected
-                                  ? (isDark ? AppColors.aquaGreen : AppColors.oceanTeal)
-                                  : null,
-                            )),
+                            title: Text(c['name']!, style: ZenjiType.body(_text)),
+                            trailing: Text(
+                              c['code']!,
+                              style: ZenjiType.text(
+                                size: 14,
+                                weight: FontWeight.w600,
+                                color: selected ? look.action : _textSoft,
+                              ),
+                            ),
                             selected: selected,
+                            selectedTileColor: look.actionWash,
                             onTap: () {
                               setState(() => _countryCode = c['code']!);
                               Navigator.pop(ctx);
@@ -219,7 +254,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _loginMethodSwitch(AppProvider app, bool isDark) {
+  Widget _loginMethodSwitch(AppProvider app, ZenjiTheme look) {
     Widget option(String label, bool selected, VoidCallback onTap) {
       return Expanded(
         child: GestureDetector(
@@ -228,19 +263,16 @@ class _LoginScreenState extends State<LoginScreen> {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
-              color: selected
-                  ? (isDark ? AppColors.aquaGreen : AppColors.oceanTeal)
-                  : Colors.transparent,
+              color: selected ? look.action : Colors.transparent,
               borderRadius: BorderRadius.circular(12),
             ),
             alignment: Alignment.center,
             child: Text(
               label,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: selected
-                    ? AppColors.white
-                    : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
+              style: ZenjiType.text(
+                size: 14,
+                weight: FontWeight.w700,
+                color: selected ? Colors.white : _textSoft,
               ),
             ),
           ),
@@ -251,9 +283,9 @@ class _LoginScreenState extends State<LoginScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.lightCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? AppColors.darkCard : Colors.grey.shade200),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(ZenjiMetrics.radiusRow),
+        border: Border.all(color: _line),
       ),
       child: Row(
         children: [
@@ -264,12 +296,51 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// Standard outlined field — same look as before, just normal form chrome.
+  InputDecoration _fieldDecoration({
+    required String label,
+    String? hint,
+    Widget? prefixIcon,
+    Widget? prefix,
+  }) {
+    final look = ZenjiTheme.of(context);
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixIcon: prefixIcon,
+      prefix: prefix,
+      labelStyle: ZenjiType.body(_textSoft),
+      hintStyle: ZenjiType.body(_textSoft),
+      floatingLabelStyle: ZenjiType.body(_text),
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _line),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _line),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: look.action, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: look.error),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
-    final isDark = app.isDark;
+    final look = ZenjiTheme.of(context);
 
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -277,7 +348,7 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 40),
-              const AppLogo(height: 70)
+              const AppLogo(height: 70, preferLight: true)
                   .animate()
                   .fadeIn(duration: 500.ms)
                   .scale(begin: const Offset(0.8, 0.8)),
@@ -287,11 +358,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ? app.t('Verify OTP', 'Thibitisha OTP')
                     : app.t('Welcome Back', 'Karibu Tena'),
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? AppColors.offWhite : AppColors.charcoal,
-                ),
+                style: ZenjiType.screenTitle(_text).copyWith(fontSize: 26),
               ).animate().fadeIn(delay: 150.ms),
               const SizedBox(height: 8),
               Text(
@@ -315,63 +382,62 @@ class _LoginScreenState extends State<LoginScreen> {
                             'Ingia kwa barua pepe',
                           )),
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                ),
+                style: ZenjiType.body(_textSoft),
               ),
               const SizedBox(height: 28),
               if (!_otpSent) ...[
-                _loginMethodSwitch(app, isDark),
+                _loginMethodSwitch(app, look),
                 const SizedBox(height: 18),
                 if (_usePhone)
-                Row(
-                  children: [
-                    GestureDetector(
-                      onTap: _showCountryPicker,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-                        decoration: BoxDecoration(
-                          color: isDark ? AppColors.darkSurface : AppColors.lightCard,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isDark ? AppColors.darkCard : Colors.grey.shade200,
+                  TextField(
+                    controller: _phoneController,
+                    style: ZenjiType.body(_text),
+                    keyboardType: TextInputType.phone,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: _fieldDecoration(
+                      label: app.t('Phone number', 'Nambari ya simu'),
+                      hint: '7XX XXX XXX',
+                      prefix: GestureDetector(
+                        onTap: _showCountryPicker,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _countryCode,
+                                style: ZenjiType.text(
+                                  size: 15,
+                                  weight: FontWeight.w600,
+                                  color: _text,
+                                ),
+                              ),
+                              const Icon(Icons.arrow_drop_down, color: _textSoft, size: 20),
+                              Container(
+                                width: 1,
+                                height: 20,
+                                margin: const EdgeInsets.only(left: 4),
+                                color: _line,
+                              ),
+                            ],
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            Text(_countryCode, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-                            const SizedBox(width: 4),
-                            Icon(Icons.arrow_drop_down, color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
-                          ],
-                        ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        controller: _phoneController,
-                        keyboardType: TextInputType.phone,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        decoration: InputDecoration(
-                          hintText: app.t('Phone number', 'Nambari ya simu'),
-                          prefixIcon: const Icon(Icons.phone_android_rounded, size: 20),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
+                  )
                 else
-                TextField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.email],
-                  decoration: InputDecoration(
-                    hintText: app.t('Email address', 'Barua pepe'),
-                    prefixIcon: const Icon(Icons.email_outlined, size: 20),
+                  TextField(
+                    controller: _emailController,
+                    style: ZenjiType.body(_text),
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.email],
+                    decoration: _fieldDecoration(
+                      label: app.t('Email address', 'Barua pepe'),
+                      hint: 'name@example.com',
+                      prefixIcon: const Icon(Icons.email_outlined, size: 20, color: _textSoft),
+                    ),
                   ),
-                ),
                 const SizedBox(height: 28),
                 LoadingButton(
                   text: app.t('Send OTP', 'Tuma OTP'),
@@ -380,24 +446,24 @@ class _LoginScreenState extends State<LoginScreen> {
                   icon: Icons.send_rounded,
                 ).animate().fadeIn(delay: 450.ms),
               ] else ...[
-                // OTP input
                 PinCodeTextField(
                   appContext: context,
                   length: 6,
                   controller: _otpController,
                   keyboardType: TextInputType.number,
                   animationType: AnimationType.scale,
+                  textStyle: ZenjiType.text(size: 18, weight: FontWeight.w600, color: _text),
                   pinTheme: PinTheme(
                     shape: PinCodeFieldShape.box,
                     borderRadius: BorderRadius.circular(12),
-                    fieldHeight: 58,
-                    fieldWidth: 58,
-                    activeFillColor: isDark ? AppColors.darkCard : AppColors.lightCard,
-                    inactiveFillColor: isDark ? AppColors.darkSurface : AppColors.lightCard,
-                    selectedFillColor: isDark ? AppColors.darkCard : AppColors.lightSurface,
-                    activeColor: isDark ? AppColors.aquaGreen : AppColors.oceanTeal,
-                    inactiveColor: isDark ? AppColors.darkCard : Colors.grey.shade300,
-                    selectedColor: isDark ? AppColors.aquaGreen : AppColors.oceanTeal,
+                    fieldHeight: 52,
+                    fieldWidth: 48,
+                    activeFillColor: Colors.white,
+                    inactiveFillColor: Colors.white,
+                    selectedFillColor: look.actionWash,
+                    activeColor: look.action,
+                    inactiveColor: _line,
+                    selectedColor: look.action,
                   ),
                   enableActiveFill: true,
                   onCompleted: (_) => _verifyOtp(),
@@ -408,9 +474,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: _countdown > 0
                       ? Text(
                           app.t('Resend in $_countdown s', 'Tuma tena baada ya $_countdown s'),
-                          style: TextStyle(
-                            color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                          ),
+                          style: ZenjiType.meta(_textSoft),
                         )
                       : TextButton(
                           onPressed: () {
@@ -419,7 +483,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               _otpController.clear();
                             });
                           },
-                          child: Text(app.t('Resend OTP', 'Tuma OTP tena')),
+                          child: Text(
+                            app.t('Resend OTP', 'Tuma OTP tena'),
+                            style: ZenjiType.text(size: 14, weight: FontWeight.w600, color: look.action),
+                          ),
                         ),
                 ),
                 const SizedBox(height: 24),
@@ -434,9 +501,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     _otpSent = false;
                     _otpController.clear();
                   }),
-                  child: Text(_usePhone
-                      ? app.t('Change number', 'Badilisha nambari')
-                      : app.t('Change email', 'Badilisha barua pepe')),
+                  child: Text(
+                    _usePhone
+                        ? app.t('Change number', 'Badilisha nambari')
+                        : app.t('Change email', 'Badilisha barua pepe'),
+                    style: ZenjiType.body(_textSoft),
+                  ),
                 ),
               ],
               const SizedBox(height: 32),
@@ -445,9 +515,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   Text(
                     app.t("Don't have an account? ", 'Huna akaunti? '),
-                    style: TextStyle(
-                      color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                    ),
+                    style: ZenjiType.body(_textSoft),
                   ),
                   GestureDetector(
                     onTap: () {
@@ -457,10 +525,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                     child: Text(
                       app.t('Sign Up', 'Jisajili'),
-                      style: TextStyle(
-                        color: isDark ? AppColors.aquaGreen : AppColors.oceanTeal,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: ZenjiType.text(size: 14, weight: FontWeight.w700, color: look.action),
                     ),
                   ),
                 ],

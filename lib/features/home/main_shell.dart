@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/zenji_icons.dart';
+import '../../core/theme/zenji_theme.dart';
 import '../../providers/app_provider.dart';
 import 'home_screen.dart';
 import '../wallet/wallet_screen.dart';
@@ -27,20 +28,14 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
-    final isDark = app.isDark;
+    final look = ZenjiTheme.of(context);
 
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: _pages),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: isDark ? AppColors.darkSurface.withOpacity(0.96) : AppColors.lightSurface.withOpacity(0.96),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 20,
-              offset: const Offset(0, -4),
-            ),
-          ],
+          color: look.card,
+          border: Border(top: BorderSide(color: look.line)),
         ),
         child: SafeArea(
           child: Padding(
@@ -48,10 +43,10 @@ class _MainShellState extends State<MainShell> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _navItem(0, Icons.home_rounded, Icons.home_outlined, app.t('Home', 'Nyumbani'), isDark),
-                _navItem(1, Icons.account_balance_wallet_rounded, Icons.account_balance_wallet_outlined, app.t('Wallet', 'Pochi'), isDark),
-                _navItem(2, Icons.chat_bubble_rounded, Icons.chat_bubble_outline_rounded, app.t('Chat', 'Mazungumzo'), isDark),
-                _navItem(3, Icons.person_rounded, Icons.person_outline_rounded, app.t('Profile', 'Wasifu'), isDark),
+                _navItem(0, ZenjiIcons.home, ZenjiIcons.homeOutlined, app.t('Home', 'Nyumbani'), look),
+                _navItem(1, ZenjiIcons.wallet, ZenjiIcons.walletOutlined, app.t('Wallet', 'Pochi'), look),
+                _navItem(2, ZenjiIcons.chat, ZenjiIcons.chatOutlined, app.t('Chat', 'Mazungumzo'), look),
+                _navItem(3, ZenjiIcons.profile, ZenjiIcons.profileOutlined, app.t('Profile', 'Wasifu'), look),
               ],
             ),
           ),
@@ -60,11 +55,9 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  Widget _navItem(int index, IconData active, IconData inactive, String label, bool isDark) {
+  Widget _navItem(int index, IconData active, IconData inactive, String label, ZenjiTheme look) {
     final selected = _currentIndex == index;
-    final color = selected
-        ? (isDark ? AppColors.aquaGreen : AppColors.oceanTeal)
-        : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary);
+    final color = selected ? look.action : look.mist;
 
     return GestureDetector(
       onTap: () {
@@ -80,7 +73,7 @@ class _MainShellState extends State<MainShell> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? color.withOpacity(0.12) : Colors.transparent,
+          color: selected ? look.actionWash : Colors.transparent,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(

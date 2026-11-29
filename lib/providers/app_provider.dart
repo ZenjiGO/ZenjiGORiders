@@ -68,8 +68,15 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final theme = prefs.getString('themeMode') ?? 'dark';
-    _themeMode = theme == 'light' ? ThemeMode.light : ThemeMode.dark;
+    final lookApplied = prefs.getBool('zenjiLookV1') ?? false;
+    if (!lookApplied) {
+      _themeMode = ThemeMode.light;
+      await prefs.setString('themeMode', 'light');
+      await prefs.setBool('zenjiLookV1', true);
+    } else {
+      final theme = prefs.getString('themeMode') ?? 'light';
+      _themeMode = theme == 'dark' ? ThemeMode.dark : ThemeMode.light;
+    }
     final lang = prefs.getString('locale') ?? 'en';
     _locale = Locale(lang);
     _onboardingComplete = prefs.getBool('onboardingComplete') ?? false;

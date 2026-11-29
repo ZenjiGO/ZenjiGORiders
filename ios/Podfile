@@ -1,5 +1,5 @@
 # google_maps_flutter_ios requires iOS 14 or newer.
-platform :ios, '14.0'
+platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -42,6 +42,7 @@ post_install do |installer|
     # permission_handler compiles each permission out unless its macro is set.
     # Without this, Permission.locationWhenInUse never shows the iOS prompt.
     target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
       definitions = config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] || ['$(inherited)']
       definitions = [definitions] unless definitions.is_a?(Array)
       unless definitions.any? { |entry| entry.to_s.include?('PERMISSION_LOCATION_WHENINUSE') }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+import '../theme/zenji_icons.dart';
+import '../theme/zenji_theme.dart';
 import 'map_style.dart';
 
 /// Reports the rendered height of a floating panel so the map can pad itself around it
@@ -61,7 +62,7 @@ class MapCircleButton extends StatelessWidget {
           child: SizedBox(
             width: 46,
             height: 46,
-            child: Icon(icon, size: 22, color: isDark ? Colors.white : AppColors.deepNavy),
+            child: Icon(icon, size: 22, color: ZenjiPalette.forBrightness(isDark).ink),
           ),
         ),
       ),
@@ -91,7 +92,7 @@ class FloatingPill extends StatelessWidget {
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 10, offset: const Offset(0, 3))],
       ),
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: isDark ? Colors.white : AppColors.deepNavy),
+        style: TextStyle(color: ZenjiPalette.forBrightness(isDark).ink),
         child: child,
       ),
     );
@@ -122,7 +123,7 @@ class RouteInfoChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(approximate ? Icons.near_me_disabled_rounded : Icons.route_rounded, size: 17, color: accent),
+          Icon(approximate ? ZenjiIcons.routeApproximate : ZenjiIcons.route, size: 17, color: accent),
           const SizedBox(width: 7),
           Flexible(
             child: Text(

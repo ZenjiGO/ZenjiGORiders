@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Zanzibar coastal palette: ocean, lagoon, coral and warm sand.
+import 'zenji_theme.dart';
+
+/// Legacy color names. New screens should use [ZenjiTheme.of].
+/// Sun and ink are aliases of [ZenjiColors] so they cannot drift.
 class AppColors {
   // Dark / evening ocean
   static const Color darkBg = Color(0xFF06283A);
@@ -21,6 +24,9 @@ class AppColors {
   static const Color oceanTeal = Color(0xFF008F91);
   static const Color charcoal = Color(0xFF20363D);
   static const Color warmYellow = Color(0xFFF7C65C);
+  /// Accent alias — coastal teal, not the case-study yellow.
+  static const Color sun = ZenjiColors.action;
+  static const Color ink = ZenjiColors.ink;
   static const Color lightTextSecondary = Color(0xFF5E7478);
   static const Color sand = Color(0xFFF4D9A6);
   static const Color coral = Color(0xFFE98263);

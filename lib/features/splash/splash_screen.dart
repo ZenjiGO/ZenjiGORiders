@@ -2,17 +2,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/zenji_theme.dart';
 import '../../providers/app_provider.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../auth/login_screen.dart';
 import '../home/main_shell.dart';
 
-/// Brand splash: a map-pin "drop" animation (the ZenjiGO pin lands like a
-/// pickup marker, complete with impact ripple + ground shadow), a
-/// wordmark reveal, and a small car gliding along a dashed road as the
-/// loading indicator — echoing the ride-hailing theme end to end.
+/// Light brand splash: paper surface, faint beach behind the wordmark,
+/// a teal pin drop, and a small road loader.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -22,25 +19,16 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
-  // Pin drop + impact (plays once).
   late final AnimationController _dropCtrl;
   late final Animation<double> _dropY;
   late final Animation<double> _pinScale;
   late final Animation<double> _shadowScale;
   late final Animation<double> _shadowOpacity;
 
-  // Impact ripple rings (loops after landing).
   late final AnimationController _rippleCtrl;
-
-  // Gentle idle "breathing" once the pin has landed (loops).
   late final AnimationController _glowCtrl;
   late final Animation<double> _glowScale;
-
-  // Car sliding along the dashed road loader (loops).
   late final AnimationController _roadCtrl;
-
-  // Slow background wave drift (loops).
-  late final AnimationController _waveCtrl;
 
   bool _navigated = false;
 
@@ -55,41 +43,34 @@ class _SplashScreenState extends State<SplashScreen>
 
     _dropY = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween(begin: -230.0, end: 16.0)
-            .chain(CurveTween(curve: Curves.easeIn)),
+        tween: Tween(begin: -230.0, end: 16.0).chain(CurveTween(curve: Curves.easeIn)),
         weight: 58,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: 16.0, end: -8.0)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween(begin: 16.0, end: -8.0).chain(CurveTween(curve: Curves.easeOut)),
         weight: 20,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: -8.0, end: 0.0)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween(begin: -8.0, end: 0.0).chain(CurveTween(curve: Curves.easeOut)),
         weight: 22,
       ),
     ]).animate(_dropCtrl);
 
     _pinScale = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween(begin: 0.45, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeIn)),
+        tween: Tween(begin: 0.45, end: 1.0).chain(CurveTween(curve: Curves.easeIn)),
         weight: 58,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: 1.0, end: 1.14)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween(begin: 1.0, end: 1.14).chain(CurveTween(curve: Curves.easeOut)),
         weight: 14,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: 1.14, end: 0.95)
-            .chain(CurveTween(curve: Curves.easeInOut)),
+        tween: Tween(begin: 1.14, end: 0.95).chain(CurveTween(curve: Curves.easeInOut)),
         weight: 14,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: 0.95, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween(begin: 0.95, end: 1.0).chain(CurveTween(curve: Curves.easeOut)),
         weight: 14,
       ),
     ]).animate(_dropCtrl);
@@ -97,13 +78,11 @@ class _SplashScreenState extends State<SplashScreen>
     _shadowScale = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 0.25, end: 0.32), weight: 58),
       TweenSequenceItem(
-        tween: Tween(begin: 0.32, end: 1.2)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween(begin: 0.32, end: 1.2).chain(CurveTween(curve: Curves.easeOut)),
         weight: 14,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: 1.2, end: 0.92)
-            .chain(CurveTween(curve: Curves.easeInOut)),
+        tween: Tween(begin: 1.2, end: 0.92).chain(CurveTween(curve: Curves.easeInOut)),
         weight: 28,
       ),
     ]).animate(_dropCtrl);
@@ -132,13 +111,7 @@ class _SplashScreenState extends State<SplashScreen>
       duration: const Duration(milliseconds: 1300),
     )..repeat();
 
-    _waveCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 5200),
-    )..repeat();
-
     _dropCtrl.forward();
-    // Kick off the impact ripple + idle glow right as the pin lands.
     Future.delayed(const Duration(milliseconds: 560), () {
       if (!mounted) return;
       _rippleCtrl.repeat();
@@ -153,7 +126,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted || _navigated) return;
     _navigated = true;
     final app = context.read<AppProvider>();
-    Widget next;
+    final Widget next;
     if (!app.onboardingComplete) {
       next = const OnboardingScreen();
     } else if (!app.isAuthenticated) {
@@ -178,50 +151,42 @@ class _SplashScreenState extends State<SplashScreen>
     _rippleCtrl.dispose();
     _glowCtrl.dispose();
     _roadCtrl.dispose();
-    _waveCtrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // The splash always uses the brand-navy treatment so it hands off
-    // seamlessly from the native launch screen with zero color flash.
+    final look = ZenjiTheme.of(context);
+    final app = context.watch<AppProvider>();
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/zanzibar_beach_hero.jpg',
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-            ),
-          ),
-          // Deep-ocean overlay keeps the animated logo highly legible.
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppColors.deepNavy.withOpacity(0.76),
-                    AppColors.darkBg.withOpacity(0.72),
-                    AppColors.darkBg.withOpacity(0.94),
-                  ],
+          // Faint beach only behind the wordmark / pin zone.
+          Align(
+            alignment: const Alignment(0, -0.28),
+            child: IgnorePointer(
+              child: SizedBox(
+                width: 320,
+                height: 320,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: look.sand.withValues(alpha: 0.35),
+                  ),
+                  child: ClipOval(
+                    child: Opacity(
+                      opacity: 0.22,
+                      child: Image.asset(
+                        'assets/images/zanzibar_beach_hero.jpg',
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ),
-
-          // Gentle drifting ocean waves along the bottom, echoing the
-          // logo's own water motif.
-          Positioned.fill(
-            child: AnimatedBuilder(
-              animation: _waveCtrl,
-              builder: (_, __) => CustomPaint(
-                painter: _WavePainter(progress: _waveCtrl.value),
               ),
             ),
           ),
@@ -231,21 +196,16 @@ class _SplashScreenState extends State<SplashScreen>
               children: [
                 const Spacer(flex: 4),
 
-                // --- Pin drop + ripple + shadow -----------------------
                 SizedBox(
                   height: 260,
                   child: AnimatedBuilder(
-                    animation: Listenable.merge(
-                        [_dropCtrl, _rippleCtrl, _glowCtrl]),
+                    animation: Listenable.merge([_dropCtrl, _rippleCtrl, _glowCtrl]),
                     builder: (context, child) {
                       final landed = _dropCtrl.isCompleted;
-                      final scale =
-                          _pinScale.value * (landed ? _glowScale.value : 1.0);
+                      final scale = _pinScale.value * (landed ? _glowScale.value : 1.0);
                       return Stack(
                         alignment: Alignment.bottomCenter,
                         children: [
-                          // Ground shadow (a true ellipse, not a circle
-                          // squashed into a non-square box).
                           Positioned(
                             bottom: 18,
                             child: Transform.scale(
@@ -254,16 +214,13 @@ class _SplashScreenState extends State<SplashScreen>
                                 width: 120,
                                 height: 22,
                                 decoration: BoxDecoration(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.elliptical(60, 11)),
-                                  color: Colors.black
-                                      .withOpacity(_shadowOpacity.value),
+                                  borderRadius: const BorderRadius.all(Radius.elliptical(60, 11)),
+                                  color: look.ink.withValues(alpha: _shadowOpacity.value * 0.55),
                                 ),
                               ),
                             ),
                           ),
 
-                          // Impact ripple rings.
                           if (_rippleCtrl.isAnimating)
                             ...List.generate(3, (i) {
                               final offset = i / 3;
@@ -273,24 +230,19 @@ class _SplashScreenState extends State<SplashScreen>
                               return Positioned(
                                 bottom: 26,
                                 child: Opacity(
-                                  opacity: (1 - t).clamp(0.0, 1.0) * 0.35,
+                                  opacity: (1 - t).clamp(0.0, 1.0) * 0.4,
                                   child: Container(
                                     width: w,
                                     height: h,
                                     decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.all(
-                                          Radius.elliptical(w / 2, h / 2)),
-                                      border: Border.all(
-                                        color: AppColors.aquaGreen,
-                                        width: 1.4,
-                                      ),
+                                      borderRadius: BorderRadius.all(Radius.elliptical(w / 2, h / 2)),
+                                      border: Border.all(color: look.action, width: 1.4),
                                     ),
                                   ),
                                 ),
                               );
                             }),
 
-                          // The pin itself.
                           Transform.translate(
                             offset: Offset(0, _dropY.value),
                             child: Transform.scale(
@@ -302,19 +254,23 @@ class _SplashScreenState extends State<SplashScreen>
                                   boxShadow: landed
                                       ? [
                                           BoxShadow(
-                                            color: AppColors.skyBlue
-                                                .withOpacity(0.35),
-                                            blurRadius: 34,
-                                            spreadRadius: 2,
+                                            color: look.action.withValues(alpha: 0.28),
+                                            blurRadius: 28,
+                                            spreadRadius: 1,
                                           ),
                                         ]
                                       : null,
                                 ),
                                 child: Image.asset(
-                                  'assets/logos/logo_mark.png',
+                                  'assets/logos/logo_light.png',
                                   width: 148,
                                   height: 148,
                                   fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => Icon(
+                                    Icons.location_on_rounded,
+                                    size: 120,
+                                    color: look.action,
+                                  ),
                                 ),
                               ),
                             ),
@@ -327,63 +283,35 @@ class _SplashScreenState extends State<SplashScreen>
 
                 const SizedBox(height: 22),
 
-                // --- Wordmark -------------------------------------------
                 RichText(
                   text: TextSpan(
-                    style: GoogleFonts.poppins(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                    ),
-                    children: const [
-                      TextSpan(
-                        text: 'Zenji',
-                        style: TextStyle(color: AppColors.offWhite),
-                      ),
-                      TextSpan(
-                        text: 'GO',
-                        style: TextStyle(color: AppColors.aquaGreen),
-                      ),
+                    style: ZenjiType.text(size: 34, weight: FontWeight.w700, color: look.ink),
+                    children: [
+                      const TextSpan(text: 'Zenji'),
+                      TextSpan(text: 'GO', style: TextStyle(color: look.action)),
                     ],
                   ),
                 )
                     .animate()
                     .fadeIn(delay: 640.ms, duration: 520.ms)
-                    .slideY(
-                        begin: 0.35,
-                        end: 0,
-                        delay: 640.ms,
-                        duration: 520.ms,
-                        curve: Curves.easeOutCubic),
+                    .slideY(begin: 0.35, end: 0, delay: 640.ms, duration: 520.ms, curve: Curves.easeOutCubic),
 
                 const SizedBox(height: 8),
 
-                Builder(builder: (context) {
-                  final app = context.watch<AppProvider>();
-                  return Text(
-                    app.t('RIDE  •  EXPLORE  •  ZANZIBAR',
-                            'SAFARI  •  GUNDUA  •  ZANZIBAR')
-                        .toUpperCase(),
-                    style: GoogleFonts.poppins(
-                      color: AppColors.darkTextSecondary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 2.2,
-                    ),
-                  )
-                      .animate()
-                      .fadeIn(delay: 900.ms, duration: 500.ms)
-                      .slideY(
-                          begin: 0.3,
-                          end: 0,
-                          delay: 900.ms,
-                          duration: 500.ms,
-                          curve: Curves.easeOutCubic);
-                }),
+                Text(
+                  app.t('RIDE  •  EXPLORE  •  ZANZIBAR', 'SAFARI  •  GUNDUA  •  ZANZIBAR').toUpperCase(),
+                  style: ZenjiType.text(
+                    size: 12,
+                    weight: FontWeight.w600,
+                    color: look.mist,
+                  ).copyWith(letterSpacing: 2.2),
+                )
+                    .animate()
+                    .fadeIn(delay: 900.ms, duration: 500.ms)
+                    .slideY(begin: 0.3, end: 0, delay: 900.ms, duration: 500.ms, curve: Curves.easeOutCubic),
 
                 const Spacer(flex: 3),
 
-                // --- Road loader -----------------------------------------
                 Padding(
                   padding: const EdgeInsets.only(bottom: 40),
                   child: SizedBox(
@@ -392,7 +320,12 @@ class _SplashScreenState extends State<SplashScreen>
                     child: AnimatedBuilder(
                       animation: _roadCtrl,
                       builder: (_, __) => CustomPaint(
-                        painter: _RoadLoaderPainter(progress: _roadCtrl.value),
+                        painter: _RoadLoaderPainter(
+                          progress: _roadCtrl.value,
+                          ink: look.ink,
+                          accent: look.action,
+                          card: look.card,
+                        ),
                       ),
                     ),
                   ),
@@ -406,45 +339,45 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-/// Dashed road with a small car gliding along it — the splash's loading
-/// indicator, styled to match the pin's own road-and-car artwork.
 class _RoadLoaderPainter extends CustomPainter {
   final double progress;
-  _RoadLoaderPainter({required this.progress});
+  final Color ink;
+  final Color accent;
+  final Color card;
+
+  _RoadLoaderPainter({
+    required this.progress,
+    required this.ink,
+    required this.accent,
+    required this.card,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     final roadY = size.height * 0.72;
 
-    // Road base line.
     final roadPaint = Paint()
-      ..color = AppColors.darkTextSecondary.withOpacity(0.25)
+      ..color = ink.withValues(alpha: 0.12)
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(Offset(0, roadY), Offset(size.width, roadY), roadPaint);
 
-    // Dashes scrolling to suggest forward motion.
     final dashPaint = Paint()
-      ..color = AppColors.aquaGreen.withOpacity(0.85)
+      ..color = accent.withValues(alpha: 0.9)
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
     const dashWidth = 10.0;
     const dashGap = 9.0;
     final shift = progress * (dashWidth + dashGap);
     for (double x = -dashWidth + shift; x < size.width; x += dashWidth + dashGap) {
-      canvas.drawLine(
-        Offset(x, roadY),
-        Offset(x + dashWidth * 0.55, roadY),
-        dashPaint,
-      );
+      canvas.drawLine(Offset(x, roadY), Offset(x + dashWidth * 0.55, roadY), dashPaint);
     }
 
-    // Car bobbing gently as it glides left to right, then loops.
     final carX = size.width * progress;
     final bob = math.sin(progress * math.pi * 6) * 1.4;
     final carCenter = Offset(carX, roadY - 9 + bob);
 
-    final bodyPaint = Paint()..color = AppColors.offWhite;
+    final bodyPaint = Paint()..color = ink;
     final bodyRect = RRect.fromRectAndRadius(
       Rect.fromCenter(center: carCenter, width: 26, height: 12),
       const Radius.circular(5),
@@ -452,78 +385,25 @@ class _RoadLoaderPainter extends CustomPainter {
     canvas.drawRRect(bodyRect, bodyPaint);
 
     final cabinRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(
-          center: carCenter.translate(-1, -7), width: 14, height: 8),
+      Rect.fromCenter(center: carCenter.translate(-1, -7), width: 14, height: 8),
       const Radius.circular(3),
     );
     canvas.drawRRect(cabinRect, bodyPaint);
 
-    final wheelPaint = Paint()..color = AppColors.darkBg;
+    final wheelPaint = Paint()..color = card;
     canvas.drawCircle(carCenter.translate(-7, 6.5), 3.1, wheelPaint);
     canvas.drawCircle(carCenter.translate(7, 6.5), 3.1, wheelPaint);
 
-    // Soft glow trailing the car.
     final glowPaint = Paint()
-      ..color = AppColors.aquaGreen.withOpacity(0.18)
+      ..color = accent.withValues(alpha: 0.2)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
     canvas.drawCircle(carCenter, 14, glowPaint);
   }
 
   @override
   bool shouldRepaint(covariant _RoadLoaderPainter oldDelegate) =>
-      oldDelegate.progress != progress;
-}
-
-/// Two soft, slowly drifting wave layers along the bottom of the splash,
-/// nodding to the water in the ZenjiGO mark without competing with it.
-class _WavePainter extends CustomPainter {
-  final double progress;
-  _WavePainter({required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    _drawWave(
-      canvas,
-      size,
-      baseHeight: size.height * 0.94,
-      amplitude: 7,
-      waveLength: size.width * 0.9,
-      phase: progress * 2 * math.pi,
-      color: AppColors.oceanTeal.withOpacity(0.10),
-    );
-    _drawWave(
-      canvas,
-      size,
-      baseHeight: size.height * 0.965,
-      amplitude: 5,
-      waveLength: size.width * 0.65,
-      phase: -progress * 2 * math.pi * 1.4,
-      color: AppColors.aquaGreen.withOpacity(0.08),
-    );
-  }
-
-  void _drawWave(
-    Canvas canvas,
-    Size size, {
-    required double baseHeight,
-    required double amplitude,
-    required double waveLength,
-    required double phase,
-    required Color color,
-  }) {
-    final path = Path()..moveTo(0, size.height);
-    path.lineTo(0, baseHeight);
-    for (double x = 0; x <= size.width; x++) {
-      final y = baseHeight +
-          amplitude * math.sin((x / waveLength) * 2 * math.pi + phase);
-      path.lineTo(x, y);
-    }
-    path.lineTo(size.width, size.height);
-    path.close();
-    canvas.drawPath(path, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(covariant _WavePainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress ||
+      oldDelegate.ink != ink ||
+      oldDelegate.accent != accent ||
+      oldDelegate.card != card;
 }
