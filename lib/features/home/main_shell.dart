@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/zenji_icons.dart';
 import '../../core/theme/zenji_theme.dart';
 import '../../providers/app_provider.dart';
+import 'activity_screen.dart';
 import 'home_hub_screen.dart';
-import '../chat/chat_list_screen.dart';
 import '../profile/profile_screen.dart';
 
 class MainShell extends StatefulWidget {
@@ -19,7 +19,7 @@ class _MainShellState extends State<MainShell> {
 
   final _pages = const [
     HomeHubScreen(),
-    ChatListScreen(),
+    ActivityScreen(),
     ProfileScreen(),
   ];
 
@@ -32,23 +32,18 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final look = ZenjiTheme.of(context);
-    final clearance = ZenjiMetrics.floatingNavClearance(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       extendBody: true,
       body: IndexedStack(
         index: _currentIndex,
-        children: [
-          for (var i = 0; i < _pages.length; i++)
-            i == 0 ? _pages[i] : Padding(padding: EdgeInsets.only(bottom: clearance), child: _pages[i]),
-        ],
+        children: _pages,
       ),
       bottomNavigationBar: SafeArea(
         minimum: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, ZenjiMetrics.navPillBottomGap),
-          // Fixed height so the dock sits on the bottom — not vertically centered.
           child: LayoutBuilder(
             builder: (context, constraints) {
               final pillWidth = constraints.maxWidth.clamp(0.0, ZenjiMetrics.navPillMaxWidth);
@@ -60,25 +55,25 @@ class _MainShellState extends State<MainShell> {
                     width: pillWidth,
                     height: ZenjiMetrics.navPillHeight,
                     child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: look.card,
-                    borderRadius: BorderRadius.circular(ZenjiMetrics.navPillRadius),
-                    border: Border.all(color: look.line.withValues(alpha: 0.9)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: (isDark ? Colors.black : const Color(0xFF9CA3AF)).withValues(alpha: isDark ? 0.35 : 0.45),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
+                      decoration: BoxDecoration(
+                        color: look.card,
+                        borderRadius: BorderRadius.circular(ZenjiMetrics.navPillRadius),
+                        border: Border.all(color: look.line.withValues(alpha: 0.9)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: (isDark ? Colors.black : const Color(0xFF9CA3AF)).withValues(alpha: isDark ? 0.35 : 0.45),
+                            blurRadius: 24,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
                       child: Padding(
                         padding: const EdgeInsets.all(_dockInset),
                         child: Row(
                           children: [
                             _navItem(0, ZenjiIcons.home, ZenjiIcons.homeOutlined, app.t('Home', 'Nyumbani'), look),
                             const SizedBox(width: _itemGap),
-                            _navItem(1, ZenjiIcons.chat, ZenjiIcons.chatOutlined, app.t('Chat', 'Mazungumzo'), look),
+                            _navItem(1, ZenjiIcons.savedFilled, ZenjiIcons.saved, app.t('Activity', 'Shughuli'), look),
                             const SizedBox(width: _itemGap),
                             _navItem(2, ZenjiIcons.profile, ZenjiIcons.profileOutlined, app.t('Account', 'Akaunti'), look),
                           ],
@@ -113,7 +108,7 @@ class _MainShellState extends State<MainShell> {
           onTap: () {
             setState(() => _currentIndex = index);
             final p = context.read<AppProvider>();
-            if (index == 1) p.refreshConversations();
+            if (index == 1) p.refreshRideHistory();
             if (index == 2) {
               p.refreshWallet();
               p.refreshAccountCollections();
@@ -131,20 +126,12 @@ class _MainShellState extends State<MainShell> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Builder(builder: (ctx) {
-                  final unread = index == 1 ? ctx.watch<AppProvider>().totalUnreadChats : 0;
-                  final icon = ZIcon(
-                    selected ? active : inactive,
-                    color: fg,
-                    size: _iconSize,
-                    strokeWidth: selected ? 2.2 : 1.8,
-                  );
-                  if (unread <= 0) return SizedBox(height: _iconSize, width: _iconSize, child: icon);
-                  return Badge(
-                    label: Text(unread > 9 ? '9+' : '$unread'),
-                    child: SizedBox(height: _iconSize, width: _iconSize, child: icon),
-                  );
-                }),
+                ZIcon(
+                  selected ? active : inactive,
+                  color: fg,
+                  size: _iconSize,
+                  strokeWidth: selected ? 2.2 : 1.8,
+                ),
                 const SizedBox(height: 3),
                 Text(
                   label,

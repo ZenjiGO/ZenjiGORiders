@@ -63,7 +63,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+          padding: EdgeInsets.fromLTRB(20, 4, 20, ZenjiMetrics.floatingNavClearance(context) + 16),
           children: [
             _ProfileHeader(
               name: user?.fullName ?? app.t('Guest', 'Mgeni'),
@@ -120,7 +120,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 _MenuRow(
                   icon: ZenjiIcons.history,
-                  title: app.t('Ride history', 'Historia ya safari'),
+                  title: app.t('Activity', 'Shughuli'),
                   look: look,
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RideHistoryScreen())),
                 ),

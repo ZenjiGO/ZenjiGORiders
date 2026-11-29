@@ -8,6 +8,7 @@ import '../../core/utils/money.dart';
 import '../../models/ride_model.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_provider.dart';
+import '../chat/chat_list_screen.dart';
 import '../extras/parcel_screen.dart';
 import '../extras/promotions_screen.dart';
 import '../extras/tour_packages_screen.dart';
@@ -118,6 +119,7 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
         ? app.t('Hello', 'Habari')
         : app.t('Hello, $name', 'Habari, $name');
     final helloStyle = ZenjiType.text(size: 24, weight: FontWeight.w600, height: 1.15, color: look.ink);
+    final unread = app.totalUnreadChats;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -127,19 +129,21 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
             Expanded(
               child: Text(hello, maxLines: 1, overflow: TextOverflow.ellipsis, style: helloStyle),
             ),
-            const SizedBox(width: 8),
-            Material(
-              color: Colors.transparent,
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: _openNotifications,
-                child: SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: ZIcon(ZenjiIcons.notifications, color: look.ink, size: 18),
-                ),
-              ),
+            const SizedBox(width: 4),
+            _headerIcon(
+              look,
+              icon: ZenjiIcons.chat,
+              onTap: () {
+                app.refreshConversations();
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatListScreen()));
+              },
+              badge: unread,
+            ),
+            const SizedBox(width: 4),
+            _headerIcon(
+              look,
+              icon: ZenjiIcons.notifications,
+              onTap: _openNotifications,
             ),
           ],
         ),
@@ -153,10 +157,44 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
     );
   }
 
+  Widget _headerIcon(
+    ZenjiTheme look, {
+    required ZenjiIconData icon,
+    required VoidCallback onTap,
+    int badge = 0,
+  }) {
+    Widget child = SizedBox(
+      width: 28,
+      height: 28,
+      child: Center(child: ZIcon(icon, color: look.ink, size: 18)),
+    );
+    if (badge > 0) {
+      child = Badge(
+        label: Text(badge > 9 ? '9+' : '$badge'),
+        child: child,
+      );
+    }
+    return Material(
+      color: Colors.transparent,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: child,
+        ),
+      ),
+    );
+  }
+
   Widget _balanceCard(AppProvider app, ZenjiTheme look) {
     final trips = app.rideHistory.length;
+    final onBrand = look.onAction;
+    final soft = onBrand.withValues(alpha: 0.78);
+    final divider = onBrand.withValues(alpha: 0.28);
     return Material(
-      color: look.subtle,
+      color: look.action,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -171,22 +209,34 @@ class _HomeHubScreenState extends State<HomeHubScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(formatTzs(app.walletBalance), style: ZenjiType.text(size: 18, weight: FontWeight.w600, color: look.ink)),
+                    Text(
+                      formatTzs(app.walletBalance),
+                      style: ZenjiType.text(size: 18, weight: FontWeight.w700, color: onBrand),
+                    ),
                     const SizedBox(height: 2),
-                    Text(app.t('View my balance', 'Angalia salio'), style: look.meta),
+                    Text(
+                      app.t('View my balance', 'Angalia salio'),
+                      style: ZenjiType.text(size: 12, weight: FontWeight.w500, color: soft),
+                    ),
                   ],
                 ),
               ),
-              Container(width: 1, height: 36, color: look.line),
+              Container(width: 1, height: 36, color: divider),
               const SizedBox(width: 16),
               SizedBox(
                 width: 64,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('$trips', style: ZenjiType.text(size: 18, weight: FontWeight.w600, color: look.ink)),
+                    Text(
+                      '$trips',
+                      style: ZenjiType.text(size: 18, weight: FontWeight.w700, color: onBrand),
+                    ),
                     const SizedBox(height: 2),
-                    Text(app.t('trips', 'safari'), style: look.meta),
+                    Text(
+                      app.t('trips', 'safari'),
+                      style: ZenjiType.text(size: 12, weight: FontWeight.w500, color: soft),
+                    ),
                   ],
                 ),
               ),
