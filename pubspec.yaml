@@ -51,6 +51,7 @@ dependencies:
   firebase_messaging: ^15.1.5
   flutter_local_notifications: ^18.0.1
   hugeicons: ^4.4.0
+  pinput: ^6.0.2
 
 dev_dependencies:
   flutter_test:

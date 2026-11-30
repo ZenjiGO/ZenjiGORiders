@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/zenji_theme.dart';
+import '../../core/theme/zenji_icons.dart';
 import '../../core/widgets/loading_button.dart';
+import '../../core/widgets/otp_code_field.dart';
 import '../../core/constants/location_data.dart';
 import '../../core/widgets/places_autocomplete_field.dart';
 import '../../models/user_model.dart';
@@ -15,7 +16,6 @@ import '../../core/api/rider_api.dart';
 import '../../providers/app_provider.dart';
 import '../home/main_shell.dart';
 import '../payments/payment_methods_screen.dart';
-import '../../core/theme/zenji_icons.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -321,7 +321,6 @@ class _SignupScreenState extends State<SignupScreen> {
     required List<String> items,
     required ValueChanged<String> onSelect,
   }) {
-    final look = ZenjiTheme.of(context);
     final searchCtrl = TextEditingController();
     List<String> filtered = List.from(items);
 
@@ -645,28 +644,13 @@ class _SignupScreenState extends State<SignupScreen> {
                         icon: ZenjiIcons.send,
                       ).animate().fadeIn(delay: 250.ms),
                     ] else ...[
-                      PinCodeTextField(
-                        appContext: context,
-                        length: 6,
+                      OtpCodeField(
                         controller: _otpCtrl,
-                        keyboardType: TextInputType.number,
-                        animationType: AnimationType.scale,
-                        textStyle: ZenjiType.text(size: 18, weight: FontWeight.w600, color: _text),
-                        pinTheme: PinTheme(
-                          shape: PinCodeFieldShape.box,
-                          borderRadius: BorderRadius.circular(12),
-                          fieldHeight: 52,
-                          fieldWidth: 48,
-                          activeFillColor: Colors.white,
-                          inactiveFillColor: Colors.white,
-                          selectedFillColor: look.actionWash,
-                          activeColor: look.action,
-                          inactiveColor: _line,
-                          selectedColor: look.action,
-                        ),
-                        enableActiveFill: true,
+                        textColor: _text,
+                        borderColor: _line,
+                        activeBorderColor: look.action,
+                        selectedFillColor: look.actionWash,
                         onCompleted: (_) => _verifyAndNext(),
-                        onChanged: (_) {},
                       ).animate().fadeIn().scale(begin: const Offset(0.9, 0.9)),
                       const SizedBox(height: 16),
                       Center(

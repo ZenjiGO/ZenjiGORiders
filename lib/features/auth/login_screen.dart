@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../services/push_service.dart';
-import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/zenji_theme.dart';
+import '../../core/theme/zenji_icons.dart';
 import '../../core/widgets/loading_button.dart';
+import '../../core/widgets/otp_code_field.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_provider.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/rider_api.dart';
 import '../home/main_shell.dart';
 import 'signup_screen.dart';
-import '../../core/theme/zenji_icons.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -448,28 +448,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   icon: ZenjiIcons.send,
                 ).animate().fadeIn(delay: 450.ms),
               ] else ...[
-                PinCodeTextField(
-                  appContext: context,
-                  length: 6,
+                OtpCodeField(
                   controller: _otpController,
-                  keyboardType: TextInputType.number,
-                  animationType: AnimationType.scale,
-                  textStyle: ZenjiType.text(size: 18, weight: FontWeight.w600, color: _text),
-                  pinTheme: PinTheme(
-                    shape: PinCodeFieldShape.box,
-                    borderRadius: BorderRadius.circular(12),
-                    fieldHeight: 52,
-                    fieldWidth: 48,
-                    activeFillColor: Colors.white,
-                    inactiveFillColor: Colors.white,
-                    selectedFillColor: look.actionWash,
-                    activeColor: look.action,
-                    inactiveColor: _line,
-                    selectedColor: look.action,
-                  ),
-                  enableActiveFill: true,
+                  textColor: _text,
+                  borderColor: _line,
+                  activeBorderColor: look.action,
+                  selectedFillColor: look.actionWash,
                   onCompleted: (_) => _verifyOtp(),
-                  onChanged: (_) {},
                 ).animate().fadeIn().scale(begin: const Offset(0.9, 0.9)),
                 const SizedBox(height: 16),
                 Center(
